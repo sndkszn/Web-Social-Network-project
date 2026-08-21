@@ -849,7 +849,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="settings_api_url">FastAPI Server URL</label>
-                    <input type="text" id="api-base-url" value="http://localhost:8000" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
+                    <input type="text" id="api-base-url" value="https://sndk.up.railway.app" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                 </div>
 
                 <div class="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between">
@@ -873,7 +873,7 @@
 
     <script>
         const STATE = {
-            baseUrl: localStorage.getItem('sndk_api_url') || 'http://localhost:8000',
+            baseUrl: localStorage.getItem('sndk_api_url') || 'https://sndk.up.railway.app',
             token: localStorage.getItem('sndk_token') || null,
             currentUser: JSON.parse(localStorage.getItem('sndk_user') || 'null'),
             demoMode: localStorage.getItem('sndk_demo_mode') !== 'false',
