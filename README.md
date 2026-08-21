@@ -1,63 +1,57 @@
 # SNDK
 
 <p align="center">
-  <strong>A social network backend built with FastAPI and PostgreSQL.</strong><br>
+  <strong>Social Network API & Web Interface</strong><br>
   <sub>Educational / Study Project</sub>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white">
-  <img src="https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white">
-  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white">
-  <img src="https://img.shields.io/badge/SQLAlchemy-ORM-D71F00?logo=sqlalchemy&logoColor=white">
-  <img src="https://img.shields.io/badge/JWT-Authentication-000000">
-  <img src="https://img.shields.io/badge/Status-Study%20Project-success">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white">
+  <img src="https://img.shields.io/badge/SQLAlchemy-D71F00?logo=sqlalchemy&logoColor=white">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white">
+  <img src="https://img.shields.io/badge/JWT-000000">
+  <img src="https://img.shields.io/badge/Frontend-HTML%2FCSS%2FJS-E34F26?logo=html5&logoColor=white">
 </p>
 
 ---
 
 ## 📖 About
 
-**SNDK** is an educational social network backend created to practice modern Python backend development.
+**SNDK** is a social network created as a **study project** for learning backend development, REST APIs, authentication, databases, Docker and frontend integration.
 
-The project provides a REST API for users, posts, likes and comments, with JWT authentication and PostgreSQL persistence.
-
-> 🎓 **This is a study project.**  
-> It is designed for learning backend architecture, REST APIs, authentication, ORM, relational databases and API design — not for production use.
+The **backend was developed manually by me**. The **HTML/CSS/JavaScript frontend was created with AI assistance** and connected to the backend API.
 
 ---
 
-## ✨ Features
+## ✨ Main Features
 
-| Area | Functionality |
+| Area | Features |
 |---|---|
-| 👤 **Users** | Registration, profiles, user lookup, user list, account deletion |
-| 🔐 **Auth** | Password hashing, OAuth2 password flow, JWT Bearer tokens |
-| 📝 **Posts** | Create, read, edit title/body, delete |
-| ❤️ **Likes** | Like / unlike posts, duplicate-like protection |
-| 💬 **Comments** | Create, read, edit and delete comments |
-| 🗄️ **Database** | PostgreSQL + SQLAlchemy ORM |
-| 📚 **API Docs** | Automatic Swagger UI and ReDoc |
+| 👤 Users | Registration, login, profiles, user list, account deletion |
+| 🔐 Auth | JWT Bearer, OAuth2 password flow, password hashing |
+| 📝 Posts | Create, view, edit, delete, user posts |
+| ❤️ Likes | Like / unlike, counters, duplicate protection |
+| 💬 Comments | Create, view, edit and delete |
+| 🎨 Frontend | Responsive UI, feed, profiles, community, RU/EN, demo mode |
+| 🐳 DevOps | Docker, Docker Compose, `.env` configuration |
 
 ---
 
 ## 🛠️ Tech Stack
 
-```text
-┌───────────────────────────────────────────────┐
-│                    SNDK                       │
-├───────────────────────────────────────────────┤
-│ Python        → Backend language              │
-│ FastAPI       → REST API framework            │
-│ Uvicorn       → ASGI server                   │
-│ PostgreSQL    → Relational database           │
-│ SQLAlchemy    → ORM                           │
-│ Pydantic      → Validation / serialization    │
-│ PyJWT         → JWT tokens                     │
-│ pwdlib        → Password hashing               │
-│ python-dotenv → Environment configuration      │
-└───────────────────────────────────────────────┘
-```
+| Technology | Purpose |
+|---|---|
+| **Python + FastAPI** | Backend & REST API |
+| **PostgreSQL + SQLAlchemy** | Database & ORM |
+| **Pydantic** | Validation / schemas |
+| **JWT + pwdlib** | Authentication & password hashing |
+| **Uvicorn** | ASGI server |
+| **HTML / CSS / JavaScript** | Frontend |
+| **Docker / Docker Compose** | Local environment & containers |
+| **`.env`** | Configuration & secrets |
+| **AI assistance** | Frontend creation |
 
 ---
 
@@ -65,177 +59,95 @@ The project provides a REST API for users, posts, likes and comments, with JWT a
 
 ```mermaid
 flowchart LR
-    Client["🌐 Client"] --> API["⚡ FastAPI"]
-
-    API --> Auth["🔐 auth.py"]
-    API --> Schema["📦 schemas.py"]
-    API --> Models["🗃️ models.py"]
-    API --> DB["🔌 database.py"]
-
-    Auth --> Models
-    DB --> PostgreSQL[("🐘 PostgreSQL")]
-    Models --> PostgreSQL
+    U["👤 User"] --> F["🌐 HTML / CSS / JS"]
+    F -->|"HTTP / JSON + JWT"| A["⚡ FastAPI"]
+    A --> O["🗃️ SQLAlchemy"]
+    O --> P[("🐘 PostgreSQL")]
+    D["🐳 Docker Compose"] -.-> A
+    D -.-> P
 ```
 
-### Request flow
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant A as SNDK API
-    participant D as PostgreSQL
-
-    C->>A: HTTP Request
-    A->>A: Validate JWT
-    A->>D: SQLAlchemy Query
-    D-->>A: Result
-    A-->>C: JSON Response
+```text
+Frontend → FastAPI → SQLAlchemy → PostgreSQL
+              ↕
+           JWT Auth
+              │
+       Docker / Compose
 ```
 
 ---
 
-## 🗂️ Project Structure
+## 🗂️ Structure
 
 ```text
 sndk/
-├── app.py          # FastAPI application & endpoints
-├── auth.py         # Password hashing & JWT authentication
-├── database.py     # PostgreSQL / SQLAlchemy configuration
-├── models.py       # Database models & relationships
-├── schemas.py      # Pydantic API schemas
-├── .env            # Local configuration (do not commit)
+├── app.py
+├── auth.py
+├── database.py
+├── models.py
+├── schemas.py
+├── index.html
+├── Dockerfile
+├── docker-compose.yml
+├── .env
 └── README.md
 ```
 
 ---
 
-## 🗄️ Database Design
+## 🗄️ Database
 
-SNDK uses four related entities:
-
-```mermaid
-erDiagram
-    USER ||--o{ POST : creates
-    USER ||--o{ LIKE : gives
-    USER ||--o{ COMMENT : writes
-    POST ||--o{ LIKE : receives
-    POST ||--o{ COMMENT : contains
-
-    USER {
-        int id PK
-        string username UK
-        string hashed_password
-        string name
-        int age
-    }
-
-    POST {
-        int id PK
-        string title
-        string body
-        int author_id FK
-    }
-
-    LIKE {
-        int id PK
-        int post_id FK
-        int user_id FK
-    }
-
-    COMMENT {
-        int id PK
-        int post_id FK
-        int author_id FK
-        string text
-    }
-```
-
-The `likes` table uses a unique `(post_id, user_id)` constraint, preventing duplicate likes for the same user and post.
-
----
-
-## 🔐 Authentication
-
-```mermaid
-flowchart LR
-    R["Register"] --> H["Hash password"]
-    H --> U["Store user"]
-
-    L["Login"] --> V["Verify password"]
-    V --> T["Create JWT"]
-    T --> B["Bearer token"]
-
-    B --> P["Protected request"]
-    P --> X["Validate JWT"]
-    X --> M["Current user"]
-```
-
-JWT configuration:
+Main entities:
 
 ```text
-Algorithm: HS256
-Token lifetime: 60 minutes
-Secret: SECRET_KEY environment variable
+User
+ ├── Posts
+ ├── Likes
+ └── Comments
+
+Post
+ ├── Likes
+ └── Comments
 ```
+
+Post/user relationships are handled with SQLAlchemy and PostgreSQL.
 
 ---
 
 ## 🌐 API
 
-### Authentication
-
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `POST` | `/register` | — | Create an account |
-| `POST` | `/login` | — | Get JWT access token |
-
-### Users
-
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `GET` | `/users/me` | ✓ | Current user |
-| `GET` | `/users/{user_id}` | — | Get user |
-| `GET` | `/users/` | — | List users |
-| `DELETE` | `/users/delete_account` | ✓ | Delete account |
-
-### Posts
-
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `POST` | `/posts/` | ✓ | Create post |
-| `GET` | `/posts/` | ✓ | Get posts |
-| `GET` | `/posts/{username}` | — | User's posts |
-| `PATCH` | `/posts/{post_id}/{body}` | ✓ | Edit body |
-| `PATCH` | `/posts/{post_id}/{title}` | ✓ | Edit title |
-| `DELETE` | `/posts/{post_id}` | ✓ | Delete post |
-
-### Interactions
-
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `POST` | `/posts/{post_id}/likes` | ✓ | Like / unlike |
-| `POST` | `/posts/{post_id}/comment` | ✓ | Add comment |
-| `GET` | `/posts/{post_id}/comments` | — | Get comments |
-| `PATCH` | `/posts/{post_id}/comment/{comment_id}` | ✓ | Edit comment |
-| `DELETE` | `/posts/{post_id}/comment/{comment_id}` | ✓ | Delete comment |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/register` | Register |
+| `POST` | `/login` | Login / JWT |
+| `GET` | `/users/me` | Current user |
+| `GET` | `/users/` | Users |
+| `DELETE` | `/users/delete_account` | Delete account |
+| `POST` | `/posts/` | Create post |
+| `GET` | `/posts/` | Get posts |
+| `GET` | `/posts/{username}` | User posts |
+| `PATCH` | `/posts/{post_id}/{body}` | Edit body |
+| `PATCH` | `/posts/{post_id}/{title}` | Edit title |
+| `DELETE` | `/posts/{post_id}` | Delete post |
+| `POST` | `/posts/{post_id}/likes` | Like / unlike |
+| `POST` | `/posts/{post_id}/comment` | Add comment |
+| `GET` | `/posts/{post_id}/comments` | Get comments |
+| `PATCH` | `/posts/{post_id}/comment/{comment_id}` | Edit comment |
+| `DELETE` | `/posts/{post_id}/comment/{comment_id}` | Delete comment |
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Run Locally
 
 ### Requirements
 
 - Python 3.10+
-- PostgreSQL
-- `pip`
+- Docker + Docker Compose
+- Modern browser
 
-### 1. Install dependencies
+### Option 1 — Docker Compose
 
-```bash
-pip install fastapi uvicorn sqlalchemy psycopg2-binary python-dotenv pyjwt pwdlib
-```
-
-### 2. Configure `.env`
+Create/configure your `.env` file first:
 
 ```env
 DB_USER=your_user
@@ -243,145 +155,122 @@ DB_PASSWORD=your_password
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=sndk_db
-
 SECRET_KEY=your_long_random_secret
 ```
 
-Alternatively:
+Then run:
 
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/sndk_db
+```bash
+docker compose up --build
 ```
 
-### 3. Start the API
+Stop containers:
+
+```bash
+docker compose down
+```
+
+> The exact container ports and environment names are defined by your `docker-compose.yml`. Keep the `.env` values consistent with that configuration.
+
+### Option 2 — Run Backend Manually
+
+Install dependencies:
+
+```bash
+pip install fastapi uvicorn sqlalchemy psycopg2-binary python-dotenv pyjwt pwdlib
+```
+
+Then:
 
 ```bash
 uvicorn app:app --reload
 ```
 
-### 4. Open API documentation
+---
 
-**Swagger UI**
+## 🎨 Frontend
 
-```text
-http://127.0.0.1:8000/docs
-```
+Open `index.html` in a browser.
 
-**ReDoc**
+By default, the frontend connects to:
 
 ```text
-http://127.0.0.1:8000/redoc
+http://localhost:8000
 ```
+
+The API URL can also be changed in the frontend settings. The frontend uses `fetch()` and JWT Bearer authentication.
+
+### Local vs Online
+
+**Local development:**
+
+```text
+Frontend → http://localhost:8000 → FastAPI
+```
+
+Use `localhost` when the backend is running on your own computer.
+
+**Online deployment:**
+
+```text
+Frontend → https://your-api-domain.com → FastAPI
+```
+
+Do **not** leave `localhost` in an online frontend if the API is hosted on a remote server. In a browser, `localhost` means **the user's own computer**, not your server.
 
 ---
 
-## 🔄 Example Flow
+## 📚 API Docs
+
+After starting the backend:
 
 ```text
-Register
-   │
-   ▼
- Login ──────► JWT Token
-   │
-   ▼
-Create Post
-   │
-   ├────► ❤️ Like
-   │
-   └────► 💬 Comment
-             │
-             ▼
-        Edit / Delete
-```
-
----
-
-## 📌 Example Post
-
-```json
-{
-  "id": 1,
-  "title": "Hello SNDK",
-  "body": "My first post!",
-  "author_id": 1,
-  "likes_count": 5,
-  "comment_count": 2,
-  "is_liked": true
-}
+Swagger → http://127.0.0.1:8000/docs
+ReDoc   → http://127.0.0.1:8000/redoc
 ```
 
 ---
 
 ## 🎯 Learning Goals
 
-This project was created to practice:
+```text
+Python
+  ↓
+FastAPI / REST
+  ↓
+JWT Authentication
+  ↓
+SQLAlchemy + PostgreSQL
+  ↓
+Docker / Compose
+  ↓
+Frontend ↔ API Integration
+```
 
-- 🐍 Python backend development
-- ⚡ FastAPI and REST API design
-- 🔐 JWT authentication
-- 🔑 Secure password hashing
-- 🗃️ SQLAlchemy ORM
-- 🐘 PostgreSQL database design
-- 📦 Pydantic schemas
-- 🔗 Database relationships
-- 🧩 Authorization and ownership checks
-- 📖 Automatic API documentation
-- 🌱 Structuring a backend project
+The backend is the main part I developed myself. AI was used mainly to assist with creating the HTML frontend and UI interactions.
 
 ---
 
-## ⚠️ Study Project
+## ⚠️ Educational Project
 
-SNDK is intentionally a **learning-oriented implementation**.
+SNDK is **not production-ready**. It is intended for learning and experimentation.
 
-Before using an API like this in production, additional work would be required, including:
-
-- stricter CORS configuration
-- database migrations
-- automated tests
-- rate limiting
-- production secret management
-- logging and monitoring
-- stronger API validation
-- production deployment configuration
-- additional security review
+A production deployment would require additional testing, migrations, rate limiting, stricter CORS, monitoring, secure secret management and a full security review.
 
 ---
 
 ## 🔮 Future Ideas
 
-```mermaid
-mindmap
-    root((SNDK))
-        👥 Social Graph
-            Followers
-            Following
-        💬 Communication
-            Direct Messages
-            Notifications
-        🖼️ Media
-            Images
-            Videos
-        🔎 Discovery
-            Search
-            Hashtags
-            Trending
-        🛡️ Security
-            Email Verification
-            Password Reset
-            Refresh Tokens
-```
-
----
-
-## 📄 License
-
-No license is currently specified.
-
-This repository is primarily intended as a **personal educational / study project**.
+- Followers / following
+- Direct messages
+- Notifications
+- Image / video uploads
+- Search and hashtags
+- Email verification
+- Password reset
 
 ---
 
 <p align="center">
-  <strong>Built for learning. Built with Python. Built as SNDK.</strong>
+  <strong>Built to learn. Built with FastAPI. Built as SNDK.</strong>
 </p>
