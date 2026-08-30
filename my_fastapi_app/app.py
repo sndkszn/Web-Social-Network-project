@@ -36,7 +36,7 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
     )
     if existing_user:
         raise HTTPException(
-            status_code=400, detail="User with this nicname already exist!"
+            status_code=400, detail="User with this nickname already exist!"
         )
 
     hashed_pwd = auth.hash_password(user_data.password)
