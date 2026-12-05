@@ -28,18 +28,6 @@
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                    },
-                    keyframes: {
-                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
-                        scaleIn: { '0%': { opacity: '0', transform: 'scale(0.98)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
-                        pulseHeart: { '0%, 100%': { transform: 'scale(1)' }, '50%': { transform: 'scale(1.25)' } },
-                        glowPulse: { '0%, 100%': { boxShadow: '0 0 15px rgba(255, 255, 255, 0.15)' }, '50%': { boxShadow: '0 0 25px rgba(255, 255, 255, 0.35)' } }
-                    },
-                    animation: {
-                        'fade-in': 'fadeIn 0.2s ease-in-out forwards',
-                        'scale-in': 'scaleIn 0.2s ease-in-out forwards',
-                        'pulse-heart': 'pulseHeart 0.3s ease-in-out',
-                        'glow': 'glowPulse 3s infinite'
                     }
                 }
             }
@@ -50,12 +38,24 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.2, 0.9, 0.2, 1.15);
+            --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         html {
             overflow-y: scroll;
             scrollbar-gutter: stable;
+            scroll-behavior: smooth;
         }
 
         body {
@@ -63,9 +63,10 @@
             background-color: #000000;
             color: #f4f4f5;
             overflow-x: hidden;
+            margin: 0;
         }
 
-        /* Custom monochrome scrollbar */
+        /* Кастомный монохромный скроллбар */
         ::-webkit-scrollbar {
             width: 6px;
         }
@@ -80,34 +81,57 @@
             background: #52525b;
         }
 
-        /* Glassmorphism effects with fixed box-sizing and stable layout geometry */
+        /* Стеклянные поверхности со стабильной геометрией */
         .glass-panel {
-            background: rgba(18, 18, 20, 0.82);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(18, 18, 21, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 1.25rem; /* Fixed standardized corner radius to eliminate jumps */
-            box-sizing: border-box;
-            transform: translateZ(0); /* Hardware accelerate to prevent jitter */
-            backface-visibility: hidden;
+            border-radius: 1.35rem;
+            transform: translateZ(0);
+            transition:
+                border-color 260ms var(--ease-out),
+                background-color 260ms var(--ease-out),
+                box-shadow 300ms var(--ease-out),
+                transform 260ms var(--ease-out);
+        }
+
+        .glass-panel-interactive:hover {
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
         }
 
         .glass-nav {
-            background: rgba(9, 9, 11, 0.9);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(9, 9, 11, 0.88);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        /* Shimmer loading effect */
+        /* Эффект загрузки (Shimmer) */
         .shimmer {
-            background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
+            background: linear-gradient(90deg, #141417 25%, #222227 50%, #141417 75%);
             background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
+            animation: shimmer 1.4s infinite linear;
         }
         @keyframes shimmer {
-            0% { background-position: -200% 0; }
-            100% { background-position: 200% 0; }
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Кнопки и тактильный отклик */
+        button {
+            transition:
+                transform 200ms var(--ease-out),
+                background-color 200ms ease,
+                border-color 200ms ease,
+                color 200ms ease,
+                box-shadow 220ms ease,
+                opacity 200ms ease;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.96);
         }
 
         .btn-circle {
@@ -115,13 +139,6 @@
             align-items: center;
             justify-content: center;
             border-radius: 9999px;
-            transition: transform 0.15s ease, background-color 0.15s ease;
-        }
-        .btn-circle:hover {
-            transform: scale(1.05);
-        }
-        .btn-circle:active {
-            transform: scale(0.95);
         }
 
         .btn-black-white {
@@ -129,519 +146,385 @@
             color: #000000;
             font-weight: 600;
             border-radius: 9999px;
-            transition: background-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .btn-black-white:hover {
+        .btn-black-white:hover:not(:disabled) {
             background-color: #e4e4e7;
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.22);
         }
 
         .btn-outline-white {
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             color: #ffffff;
             border-radius: 9999px;
-            transition: all 0.15s ease;
         }
-        .btn-outline-white:hover {
-            border-color: #ffffff;
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        /* ===== PREMIUM MOTION LAYER ===== */
-        :root {
-            --motion-fast: 180ms;
-            --motion-normal: 320ms;
-            --motion-slow: 520ms;
-            --ease-out: cubic-bezier(.22, 1, .36, 1);
-            --ease-spring: cubic-bezier(.2, .9, .2, 1.15);
+        .btn-outline-white:hover:not(:disabled) {
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.07);
         }
 
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        input:focus, textarea:focus {
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+        }
 
-        /* Keep the content column geometrically stable while views change. */
-        main.flex-1 {
-            position: relative;
+        /* Единый плавающий Dock-бар для всех разрешений */
+        .floating-dock {
+            position: fixed;
+            left: 50%;
+            bottom: 16px;
+            transform: translateX(-50%);
+            width: min(400px, calc(100vw - 24px));
+            height: 68px;
+            padding: 8px 12px;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            background: rgba(12, 12, 15, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9999px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px) saturate(150%);
+            -webkit-backdrop-filter: blur(24px) saturate(150%);
+        }
+
+        .dock-item {
+            flex: 1 1 0;
             min-width: 0;
-            transition: height 420ms var(--ease-out);
-            will-change: height;
+            height: 50px;
+            border-radius: 9999px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: #71717a;
+            background: transparent;
+            position: relative;
         }
 
-        main.flex-1 > section {
+        .dock-item:hover {
+            color: #e4e4e7;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .dock-item.active {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .dock-item i {
+            font-size: 16px;
+            transition: transform 280ms var(--ease-spring);
+        }
+
+        .dock-item.active i {
+            transform: scale(1.1);
+        }
+
+        .dock-item span {
+            font-size: 10px;
+            font-weight: 500;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .dock-create-btn {
+            flex: 0 0 50px;
+            width: 50px;
+            height: 50px;
+            margin: 0 4px;
+            border-radius: 9999px;
+            background: #ffffff;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+            border: 2px solid #000000;
+        }
+
+        .dock-create-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.28);
+        }
+
+        .dock-create-btn:active {
+            transform: scale(0.93);
+        }
+
+        /* Плавная анимация смены вкладок (без скачков высоты) */
+        .view-section {
             width: 100%;
-            transform-origin: 50% 0;
             will-change: opacity, transform;
         }
 
         .view-enter {
-            animation: viewEnter 420ms var(--ease-out) both;
-        }
-
-        .view-exit {
-            animation: viewExit 220ms ease both;
-            pointer-events: none;
+            animation: viewEnter 340ms var(--ease-smooth) both;
         }
 
         @keyframes viewEnter {
-            from { opacity: 0; transform: translateY(10px) scale(.992); filter: blur(2px); }
-            to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-        }
-        @keyframes viewExit {
-            from { opacity: 1; transform: translateY(0) scale(1); }
-            to   { opacity: 0; transform: translateY(-5px) scale(.997); }
-        }
-
-        /* Refined interactive surfaces — transform only, so no layout shifts. */
-        .glass-panel {
-            transition:
-                border-color var(--motion-normal) ease,
-                background-color var(--motion-normal) ease,
-                box-shadow var(--motion-normal) ease,
-                transform var(--motion-normal) var(--ease-out);
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.994);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
-        .glass-panel:hover {
-            border-color: rgba(255,255,255,.14);
-            box-shadow: 0 16px 50px rgba(0,0,0,.18);
+        /* Каскадное появление карточек */
+        .stagger-list > * {
+            animation: cardReveal 360ms var(--ease-smooth) both;
         }
+        .stagger-list > *:nth-child(2) { animation-delay: 35ms; }
+        .stagger-list > *:nth-child(3) { animation-delay: 70ms; }
+        .stagger-list > *:nth-child(4) { animation-delay: 105ms; }
+        .stagger-list > *:nth-child(5) { animation-delay: 140ms; }
 
-        button, input, textarea {
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        button {
-            transition:
-                transform var(--motion-fast) var(--ease-out),
-                background-color var(--motion-normal) ease,
-                border-color var(--motion-normal) ease,
-                color var(--motion-normal) ease,
-                box-shadow var(--motion-normal) ease,
-                opacity var(--motion-normal) ease;
-        }
-
-        button:active { transform: translateY(1px) scale(.98); }
-
-        .btn-black-white:hover,
-        .btn-outline-white:hover {
-            transform: translateY(-1px);
-        }
-
-        /* Desktop nav: active state feels like a sliding selection rather than a repaint. */
-        #nav-item-feed, #nav-item-explore, #nav-item-profile {
-            position: relative;
-            overflow: hidden;
-        }
-
-        #nav-item-feed::before, #nav-item-explore::before, #nav-item-profile::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 10px;
-            bottom: 10px;
-            width: 3px;
-            border-radius: 999px;
-            background: #fff;
-            transform: scaleY(0);
-            opacity: 0;
-            transition: transform 280ms var(--ease-out), opacity 220ms ease;
-        }
-
-        #nav-item-feed:hover::before, #nav-item-explore:hover::before, #nav-item-profile:hover::before {
-            opacity: .35;
-            transform: scaleY(.65);
-        }
-
-        #nav-item-feed.active::before, #nav-item-explore.active::before, #nav-item-profile.active::before {
-            opacity: 1;
-            transform: scaleY(1);
-        }
-
-        #nav-item-feed.active, #nav-item-explore.active, #nav-item-profile.active {
-            background: linear-gradient(90deg, rgba(255,255,255,.10), rgba(255,255,255,.035));
-            border-color: rgba(255,255,255,.10);
-            box-shadow: 0 8px 28px rgba(0,0,0,.24), inset 0 0 0 1px rgba(255,255,255,.02);
-        }
-
-        /* Icons get a subtle premium motion without moving their containers. */
-        #nav-item-feed i, #nav-item-explore i, #nav-item-profile i,
-        #mobile-nav-feed i, #mobile-nav-explore i, #mobile-nav-profile i {
-            transition: transform 300ms var(--ease-spring), color 220ms ease;
-        }
-
-        #nav-item-feed.active i, #nav-item-explore.active i, #nav-item-profile.active i,
-        #mobile-nav-feed.active i, #mobile-nav-explore.active i, #mobile-nav-profile.active i {
-            transform: scale(1.08);
-        }
-
-        /* Post/user cards enter with a stagger, while preserving their layout dimensions. */
-        #posts-container > *,
-        #users-list-container > *,
-        #my-posts-container > *,
-        #user-posts-container > * {
-            animation: itemReveal 420ms var(--ease-out) both;
-        }
-
-        #posts-container > *:nth-child(2),
-        #users-list-container > *:nth-child(2),
-        #my-posts-container > *:nth-child(2),
-        #user-posts-container > *:nth-child(2) { animation-delay: 45ms; }
-
-        #posts-container > *:nth-child(3),
-        #users-list-container > *:nth-child(3),
-        #my-posts-container > *:nth-child(3),
-        #user-posts-container > *:nth-child(3) { animation-delay: 90ms; }
-
-        #posts-container > *:nth-child(4),
-        #users-list-container > *:nth-child(4),
-        #my-posts-container > *:nth-child(4),
-        #user-posts-container > *:nth-child(4) { animation-delay: 135ms; }
-
-        @keyframes itemReveal {
-            from { opacity: 0; transform: translateY(8px); }
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Better focus treatment, no geometry changes. */
-        input:focus, textarea:focus {
-            box-shadow: 0 0 0 3px rgba(255,255,255,.055), 0 0 24px rgba(255,255,255,.035);
+        /* Пульсация лайка */
+        .animate-pulse-heart {
+            animation: pulseHeart 320ms var(--ease-spring);
+        }
+        @keyframes pulseHeart {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.32); }
+            100% { transform: scale(1); }
         }
 
-        /* Modal motion is handled by opacity + transform, never by display geometry. */
-        #modal-auth:not(.hidden),
-        #modal-create-post:not(.hidden),
-        #modal-edit-post:not(.hidden),
-        #modal-comments:not(.hidden),
-        #modal-edit-comment:not(.hidden),
-        #modal-api-settings:not(.hidden) {
-            animation: modalBackdrop 260ms ease both;
+        /* Модальные окна с плавным появлением и закрытием */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 220ms ease;
+        }
+        .modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-backdrop .modal-card {
+            opacity: 0;
+            transform: translateY(14px) scale(0.97);
+            transition:
+                opacity 260ms var(--ease-smooth),
+                transform 300ms var(--ease-smooth);
+        }
+        .modal-backdrop.is-open .modal-card {
+            opacity: 1;
+            transform: translateY(0) scale(1);
         }
 
-        #modal-auth:not(.hidden) > .glass-panel,
-        #modal-create-post:not(.hidden) > .glass-panel,
-        #modal-edit-post:not(.hidden) > .glass-panel,
-        #modal-comments:not(.hidden) > .glass-panel,
-        #modal-edit-comment:not(.hidden) > .glass-panel,
-        #modal-api-settings:not(.hidden) > .glass-panel {
-            animation: modalPanel 420ms var(--ease-out) both;
+        /* Уведомления (Toast) */
+        .toast-enter {
+            animation: toastIn 320ms var(--ease-smooth) both;
         }
-
-        @keyframes modalBackdrop {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        .toast-leave {
+            animation: toastOut 200ms ease both;
         }
-        @keyframes modalPanel {
-            from { opacity: 0; transform: translateY(12px) scale(.97); filter: blur(3px); }
-            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-        }
-
-        /* Toasts slide in/out instead of simply appearing. */
-        .toast-enter { animation: toastIn 360ms var(--ease-out) both; }
-        .toast-leave { animation: toastOut 220ms ease both; }
         @keyframes toastIn {
-            from { opacity: 0; transform: translate3d(18px,8px,0) scale(.97); }
-            to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+            from { opacity: 0; transform: translate3d(16px, 8px, 0) scale(0.96); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
         @keyframes toastOut {
-            from { opacity: 1; transform: translate3d(0,0,0) scale(1); }
-            to { opacity: 0; transform: translate3d(18px,0,0) scale(.98); }
+            from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            to { opacity: 0; transform: translate3d(16px, 0, 0) scale(0.96); }
         }
 
-        /* Reduced-motion remains fully functional. */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 1ms !important;
                 animation-iteration-count: 1 !important;
-                scroll-behavior: auto !important;
                 transition-duration: 1ms !important;
-            }
-        }
-
-    
-        /* FINAL STABILITY PATCH: fixed desktop navigation + no height animation. */
-        @media (min-width: 768px) {
-            body { overflow-x: hidden; }
-            .pt-20.pb-24.sm\:pb-10.max-w-7xl { position: relative; }
-            main.flex-1 { min-height: calc(100vh - 7rem); height: auto !important; transition: none !important; }
-            main.flex-1 > section { min-height: calc(100vh - 8.5rem); }
-        }
-
-        #profile-avatar-large, #view-user-avatar, #quick-avatar {
-            aspect-ratio: 1 / 1;
-            flex: 0 0 auto;
-            overflow: hidden;
-            line-height: 1;
-        }
-
-        #profile-avatar-large {
-            width: 5rem !important;
-            height: 5rem !important;
-            border-radius: 9999px !important;
-        }
-
-
-
-        /* ===== Stable desktop navigation ===== */
-        @media (min-width: 768px) {
-            .side-nav-desktop {
-                width: 18rem;
-                box-sizing: border-box;
-                background:
-                    radial-gradient(circle at 30% 12%, rgba(255,255,255,.055), transparent 30%),
-                    linear-gradient(180deg, rgba(10,10,12,.96), rgba(4,4,5,.94));
-                border-right: 1px solid rgba(255,255,255,.075);
-                box-shadow: 18px 0 55px rgba(0,0,0,.28);
-                backdrop-filter: blur(24px) saturate(140%);
-                -webkit-backdrop-filter: blur(24px) saturate(140%);
-                isolation: isolate;
-            }
-
-            .side-nav-desktop::after {
-                content: "";
-                position: absolute;
-                inset: 0 0 0 auto;
-                width: 1px;
-                background: linear-gradient(180deg, transparent, rgba(255,255,255,.16), transparent);
-                pointer-events: none;
-            }
-
-            .side-nav-desktop nav {
-                position: relative;
-                z-index: 1;
-                width: 100%;
-                padding: .65rem;
-                border: 1px solid rgba(255,255,255,.075);
-                border-radius: 1.5rem;
-                background: rgba(255,255,255,.025);
-                box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 16px 45px rgba(0,0,0,.18);
-                backdrop-filter: blur(18px);
-                -webkit-backdrop-filter: blur(18px);
-            }
-
-            .side-nav-desktop nav button {
-                min-height: 3rem;
-                transition:
-                    background-color .18s ease,
-                    color .18s ease,
-                    border-color .18s ease,
-                    box-shadow .18s ease,
-                    transform .18s ease;
-                will-change: background-color, box-shadow;
-            }
-
-            .side-nav-desktop nav button:hover {
-                transform: translateX(2px);
-            }
-
-            .side-nav-desktop nav button.active {
-                background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.055)) !important;
-                border-color: rgba(255,255,255,.13) !important;
-                box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 25px rgba(0,0,0,.22) !important;
-            }
-
-            /* The page content never controls the sidebar's geometry. */
-            body > .pt-20 {
-                padding-left: 1.5rem;
-                padding-right: 1.5rem;
-            }
-
-            main {
-                min-width: 0;
-            }
-        }
-
-        /* Keep tab switching composited and dimension-stable. */
-        #view-feed, #view-explore, #view-profile, #view-user-details {
-            min-width: 0;
-            contain: layout paint;
-        }
-
-        .view-enter {
-            animation: stableViewEnter .22s cubic-bezier(.2,.75,.25,1) both;
-        }
-
-        @keyframes stableViewEnter {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .view-enter,
-            .side-nav-desktop nav button {
-                animation: none !important;
-                transition: none !important;
+                scroll-behavior: auto !important;
             }
         }
     </style>
 </head>
 <body class="bg-black text-zinc-100 min-h-screen flex flex-col selection:bg-white selection:text-black">
 
-    <!-- TOP NAVIGATION HEADER -->
+    <!-- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ -->
     <header class="fixed top-0 left-0 right-0 z-40 glass-nav h-16 flex items-center justify-between px-4 sm:px-8">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center font-black text-xl shadow-lg tracking-tighter animate-glow cursor-pointer" onclick="switchTab('feed')">
+        <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('feed')">
+            <div class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center font-black text-lg shadow-lg tracking-tighter group-hover:scale-105 transition-transform">
                 S
             </div>
-            <span class="font-black text-xl tracking-wider uppercase text-white hidden sm:inline">SNDK<span class="text-zinc-500 text-xs tracking-normal font-medium lowercase ml-1">.com</span></span>
+            <div class="flex items-baseline gap-1.5">
+                <span class="font-black text-lg tracking-wider uppercase text-white">SNDK</span>
+                <span id="connection-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 font-medium">Demo</span>
+            </div>
         </div>
 
-        <div class="flex items-center gap-3">
-            <button onclick="toggleApiSettingsModal()" class="btn-circle w-10 h-10 bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800">
-                <i class="fa-solid fa-gear text-sm"></i>
+        <div class="flex items-center gap-2.5">
+            <!-- Быстрый переключатель языка -->
+            <button onclick="quickToggleLanguage()" title="Switch Language" class="btn-circle h-9 px-3 bg-zinc-900/90 text-zinc-300 hover:text-white border border-zinc-800 text-xs font-bold uppercase tracking-wider">
+                <span id="header-lang-indicator">EN</span>
             </button>
 
-            <div id="nav-user-profile" class="hidden items-center gap-3">
-                <button onclick="switchTab('profile')" class="flex items-center gap-2 p-1 pl-3 rounded-full bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition">
-                    <span id="nav-user-name" class="text-xs font-semibold text-zinc-200" data-i18n="guest">Guest User</span>
-                    <div id="nav-user-avatar" class="w-7 h-7 rounded-full bg-zinc-100 text-black font-bold flex items-center justify-center text-xs">U</div>
+            <!-- Настройки API -->
+            <button onclick="openModal('modal-api-settings')" title="Settings" class="btn-circle w-9 h-9 bg-zinc-900/90 text-zinc-400 hover:text-white border border-zinc-800">
+                <i class="fa-solid fa-gear text-xs"></i>
+            </button>
+
+            <!-- Профиль в шапке (если авторизован) -->
+            <div id="nav-user-profile" class="hidden items-center gap-2">
+                <button onclick="switchTab('profile')" class="flex items-center gap-2 p-1 pl-3 rounded-full bg-zinc-900 border border-zinc-800 hover:border-zinc-700">
+                    <span id="nav-user-name" class="text-xs font-semibold text-zinc-200 max-w-[110px] truncate" data-i18n="guest">Guest</span>
+                    <div id="nav-user-avatar" class="w-7 h-7 rounded-full bg-white text-black font-bold flex items-center justify-center text-xs shrink-0">U</div>
                 </button>
             </div>
 
+            <!-- Кнопки входа (если гость) -->
             <div id="nav-auth-buttons" class="flex items-center gap-2">
-                <button onclick="openAuthModal('login')" id="btn-nav-login" class="px-4 py-1.5 rounded-full text-xs font-semibold btn-outline-white" data-i18n="login">Log In</button>
-                <button onclick="openAuthModal('register')" id="btn-nav-register" class="px-4 py-1.5 rounded-full text-xs font-semibold btn-black-white" data-i18n="register">Register</button>
+                <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold btn-outline-white" data-i18n="login">Log In</button>
+                <button onclick="openAuthModal('register')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold btn-black-white" data-i18n="register">Register</button>
             </div>
         </div>
     </header>
 
-    <!-- MAIN CONTAINER -->
-    <div class="pt-20 pb-24 sm:pb-10 max-w-7xl mx-auto w-full px-4 flex items-start gap-8">
-        
-        <!-- SIDE NAVIGATION BAR (Desktop) -->
-        <aside class="side-nav-desktop hidden md:flex flex-col shrink-0 fixed left-0 top-0 bottom-0 z-40 px-5 pt-24 pb-6 justify-start">
-            <nav class="space-y-2">
-                <button onclick="switchTab('feed')" id="nav-item-feed" class="w-full h-12 flex items-center gap-4 px-5 rounded-2xl text-sm font-medium transition-all bg-zinc-900 text-white border border-zinc-800 shadow-md">
-                    <i class="fa-solid fa-house text-lg w-6 text-center"></i>
-                    <span data-i18n="nav_feed">Feed</span>
-                </button>
-                <button onclick="switchTab('explore')" id="nav-item-explore" class="w-full h-12 flex items-center gap-4 px-5 rounded-2xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900/60 transition-all border border-transparent">
-                    <i class="fa-solid fa-compass text-lg w-6 text-center"></i>
-                    <span data-i18n="nav_explore">Explore Community</span>
-                </button>
-                <button onclick="switchTab('profile')" id="nav-item-profile" class="w-full h-12 flex items-center gap-4 px-5 rounded-2xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900/60 transition-all border border-transparent">
-                    <i class="fa-solid fa-user text-lg w-6 text-center"></i>
-                    <span data-i18n="nav_profile">My Profile</span>
-                </button>
-                
-                <button onclick="openCreatePostModal()" class="w-full h-12 mt-6 rounded-2xl btn-black-white flex items-center justify-center gap-2 text-sm font-bold shadow-lg">
-                    <i class="fa-solid fa-plus"></i>
-                    <span data-i18n="btn_new_post">New Post</span>
-                </button>
-            </nav>
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+    <div class="pt-20 pb-28 max-w-2xl mx-auto w-full px-4 flex-1">
+        <main class="w-full min-h-[calc(100vh-11rem)]">
 
-        </aside>
-
-        <!-- VIEW AREA -->
-        <main class="flex-1 max-w-2xl mx-auto w-full min-h-[calc(100vh-7rem)] md:ml-[18.5rem]">
-
-            <!-- FEED VIEW -->
-            <section id="view-feed" class="space-y-6">
-                <!-- Quick Create Bar -->
-                <div class="glass-panel p-4 flex items-center gap-3 cursor-pointer hover:border-zinc-700 transition" onclick="openCreatePostModal()">
-                    <div id="quick-avatar" class="w-10 h-10 rounded-full bg-zinc-800 text-zinc-300 flex items-center justify-center font-bold">?</div>
-                    <div id="quick-create-placeholder" class="flex-1 bg-zinc-900/80 rounded-full px-5 py-2.5 text-zinc-500 text-sm border border-zinc-800/80" data-i18n="quick_post_placeholder">
+            <!-- 1. ЛЕНТА ПУБЛИКАЦИЙ (FEED) -->
+            <section id="view-feed" class="view-section space-y-5">
+                <!-- Панель быстрого создания поста -->
+                <div class="glass-panel glass-panel-interactive p-3.5 flex items-center gap-3 cursor-pointer" onclick="openCreatePostModal()">
+                    <div id="quick-avatar" class="w-10 h-10 rounded-full bg-zinc-800 text-zinc-200 flex items-center justify-center font-bold shrink-0 border border-zinc-700/70">?</div>
+                    <div class="flex-1 bg-zinc-900/90 rounded-full px-4 py-2.5 text-zinc-400 text-xs sm:text-sm border border-zinc-800/80 truncate" data-i18n="quick_post_placeholder">
                         What's on your mind? Share on SNDK...
                     </div>
-                    <button class="w-10 h-10 rounded-full bg-white text-black btn-circle font-bold">
-                        <i class="fa-solid fa-arrow-up"></i>
-                    </button>
+                    <div class="w-9 h-9 rounded-full bg-white text-black btn-circle font-bold shrink-0">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                    </div>
                 </div>
 
-                <!-- Feed Header Tabs -->
-                <div class="flex items-center justify-between border-b border-zinc-900 pb-2">
-                    <div class="flex gap-2">
-                        <button class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-bold" data-i18n="feed_all_posts">All Posts</button>
+                <!-- Фильтры ленты и кнопка обновления -->
+                <div class="flex items-center justify-between gap-2 border-b border-zinc-900 pb-3">
+                    <div class="flex items-center gap-2">
+                        <button id="filter-feed-all" onclick="setFeedFilter('all')" class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-bold" data-i18n="feed_all_posts">
+                            All Posts
+                        </button>
+                        <button id="filter-feed-liked" onclick="setFeedFilter('liked')" class="px-4 py-1.5 rounded-full bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 text-xs font-semibold" data-i18n="feed_liked_posts">
+                            Liked
+                        </button>
                     </div>
-                    <button onclick="loadPosts()" class="btn-circle w-8 h-8 bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800">
+                    <button onclick="loadPosts(true)" id="btn-refresh-feed" title="Refresh" class="btn-circle w-8 h-8 bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800">
                         <i class="fa-solid fa-arrows-rotate text-xs"></i>
                     </button>
                 </div>
 
-                <!-- Posts List Container with min-height placeholder to prevent layout shifts -->
-                <div id="posts-container" class="space-y-4 min-h-[300px]">
-                    <!-- Dynamic Posts -->
+                <!-- Список постов -->
+                <div id="posts-container" class="space-y-4 min-h-[280px] stagger-list">
+                    <!-- Динамические карточки постов -->
                 </div>
             </section>
 
-            <!-- EXPLORE COMMUNITY VIEW -->
-            <section id="view-explore" class="space-y-6 hidden">
-                <div class="glass-panel p-6 space-y-4">
-                    <h2 class="text-xl font-bold flex items-center gap-2">
-                        <i class="fa-solid fa-users text-zinc-400"></i>
-                        <span data-i18n="explore_title">Explore Community</span>
-                    </h2>
-                    <p class="text-sm text-zinc-400" data-i18n="explore_subtitle">Discover other members registered on SNDK network.</p>
+            <!-- 2. СООБЩЕСТВО (EXPLORE) -->
+            <section id="view-explore" class="view-section space-y-5 hidden">
+                <div class="glass-panel p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-compass text-zinc-400"></i>
+                                <span data-i18n="explore_title">Explore Community</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5" data-i18n="explore_subtitle">Discover members registered on the SNDK network.</p>
+                        </div>
+                        <span id="users-count-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">0</span>
+                    </div>
 
                     <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-zinc-500 text-sm"></i>
-                        <input type="text" id="user-search-input" onkeyup="filterUsers()" data-i18n-placeholder="search_placeholder" placeholder="Search users by name or nickname..." class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:border-white transition">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-zinc-500 text-xs"></i>
+                        <input type="text" id="user-search-input" oninput="filterUsers()" data-i18n-placeholder="search_placeholder" placeholder="Search users by name or nickname..." class="w-full bg-zinc-900/90 border border-zinc-800 rounded-2xl pl-10 pr-9 py-2.5 text-sm focus:outline-none focus:border-white transition">
+                        <button id="clear-search-btn" onclick="clearUserSearch()" class="hidden absolute right-3 top-2.5 w-6 h-6 rounded-full text-zinc-500 hover:text-white items-center justify-center">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
                     </div>
                 </div>
 
-                <div id="users-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-h-[200px]">
-                    <!-- User cards populated dynamically -->
+                <div id="users-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-h-[200px] stagger-list">
+                    <!-- Карточки участников -->
                 </div>
             </section>
 
-            <!-- PROFILE VIEW -->
-            <section id="view-profile" class="space-y-6 hidden">
+            <!-- 3. МОЙ ПРОФИЛЬ (PROFILE) -->
+            <section id="view-profile" class="view-section space-y-5 hidden">
                 <div class="glass-panel overflow-hidden">
-                    <div class="h-28 bg-gradient-to-r from-zinc-900 via-zinc-800 to-black relative border-b border-zinc-800">
-                        <div class="absolute -bottom-8 left-6">
-                            <div id="profile-avatar-large" class="w-20 h-20 rounded-full bg-zinc-800 text-white font-black text-2xl flex items-center justify-center border-4 border-black shadow-2xl">
+                    <div class="h-28 bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-950 relative border-b border-zinc-800/80">
+                        <div class="absolute -bottom-9 left-6">
+                            <div id="profile-avatar-large" class="w-20 h-20 rounded-full bg-zinc-900 text-white font-black text-2xl flex items-center justify-center border-4 border-black shadow-2xl">
                                 ?
                             </div>
                         </div>
                     </div>
-                    <div class="pt-10 px-6 pb-6 space-y-4">
+                    <div class="pt-11 px-6 pb-6 space-y-5">
                         <div class="flex items-start justify-between flex-wrap gap-3">
                             <div>
-                                <h2 id="profile-name" class="text-2xl font-black tracking-tight" data-i18n="guest">Guest User</h2>
-                                <p id="profile-username" class="text-sm text-zinc-400">@guest</p>
+                                <h2 id="profile-name" class="text-xl sm:text-2xl font-black tracking-tight" data-i18n="guest">Guest User</h2>
+                                <p id="profile-username" class="text-xs sm:text-sm text-zinc-400">@guest</p>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button onclick="openAuthModal('login')" id="profile-auth-btn" class="px-5 py-2 rounded-full text-xs font-bold btn-black-white" data-i18n="login">Log In</button>
-                                <button onclick="confirmDeleteAccount()" id="profile-delete-btn" class="hidden px-4 py-2 rounded-full text-xs font-bold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 transition" data-i18n="btn_delete_account">Delete Account</button>
+                                <button onclick="openAuthModal('login')" id="profile-auth-btn" class="px-4 py-2 rounded-full text-xs font-bold btn-black-white" data-i18n="login">Log In</button>
+                                <button onclick="askDeleteAccount()" id="profile-delete-btn" class="hidden px-4 py-2 rounded-full text-xs font-bold bg-zinc-900 text-red-400 border border-zinc-800 hover:border-red-500/50 hover:bg-red-950/30" data-i18n="btn_delete_account">Delete Account</button>
                             </div>
                         </div>
 
-                        <div class="flex gap-6 text-sm text-zinc-400 border-t border-b border-zinc-900 py-3">
-                            <div><span id="profile-age" class="font-bold text-white">--</span> <span class="text-xs" data-i18n="unit_years">years old</span></div>
-                            <div><span id="profile-user-id" class="font-bold text-white">#--</span> <span class="text-xs" data-i18n="label_user_id">User ID</span></div>
-                            <div><span id="profile-posts-count" class="font-bold text-white">0</span> <span class="text-xs" data-i18n="label_posts">Posts</span></div>
+                        <div class="grid grid-cols-3 gap-2 text-center bg-zinc-900/50 rounded-2xl border border-zinc-800/70 p-3">
+                            <div>
+                                <div id="profile-age" class="font-bold text-white text-sm">--</div>
+                                <div class="text-[11px] text-zinc-500" data-i18n="unit_years">years old</div>
+                            </div>
+                            <div class="border-x border-zinc-800/70">
+                                <div id="profile-user-id" class="font-bold text-white text-sm">#--</div>
+                                <div class="text-[11px] text-zinc-500" data-i18n="label_user_id">User ID</div>
+                            </div>
+                            <div>
+                                <div id="profile-posts-count" class="font-bold text-white text-sm">0</div>
+                                <div class="text-[11px] text-zinc-500" data-i18n="label_posts">Posts</div>
+                            </div>
                         </div>
 
                         <div>
-                            <h3 class="font-bold text-sm uppercase tracking-wider text-zinc-400 mb-3" data-i18n="heading_user_posts">Posts by user</h3>
-                            <div id="my-posts-container" class="space-y-4 min-h-[150px]">
-                                <!-- My posts -->
+                            <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-400 mb-3" data-i18n="heading_user_posts">Posts by user</h3>
+                            <div id="my-posts-container" class="space-y-4 min-h-[140px] stagger-list">
+                                <!-- Посты пользователя -->
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- SINGLE USER DETAILS VIEW -->
-            <section id="view-user-details" class="space-y-6 hidden">
-                <button onclick="switchTab('explore')" class="flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-white transition py-1 px-3 rounded-full bg-zinc-900 w-max border border-zinc-800">
+            <!-- 4. ПРОФИЛЬ ДРУГОГО ПОЛЬЗОВАТЕЛЯ -->
+            <section id="view-user-details" class="view-section space-y-5 hidden">
+                <button onclick="switchTab('explore')" class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-300 hover:text-white py-2 px-4 rounded-full bg-zinc-900 border border-zinc-800">
                     <i class="fa-solid fa-arrow-left"></i>
                     <span data-i18n="btn_back_explore">Back to Explore</span>
                 </button>
 
-                <div class="glass-panel p-6 space-y-4">
+                <div class="glass-panel p-6 space-y-5">
                     <div class="flex items-center gap-4">
-                        <div id="view-user-avatar" class="w-16 h-16 rounded-full bg-zinc-800 text-white font-black text-xl flex items-center justify-center">?</div>
+                        <div id="view-user-avatar" class="w-16 h-16 rounded-full bg-white text-black font-black text-xl flex items-center justify-center shrink-0">?</div>
                         <div>
                             <h2 id="view-user-name" class="text-xl font-bold">User Profile</h2>
                             <p id="view-user-username" class="text-xs text-zinc-400">@username</p>
-                            <div class="mt-1 text-xs text-zinc-500"><span data-i18n="label_age">Age:</span> <span id="view-user-age" class="text-zinc-300 font-semibold">--</span></div>
+                            <div class="mt-1.5 inline-flex items-center gap-1.5 text-xs text-zinc-400 bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">
+                                <span data-i18n="label_age">Age:</span>
+                                <span id="view-user-age" class="text-white font-semibold">--</span>
+                            </div>
                         </div>
                     </div>
 
-                    <hr class="border-zinc-800">
+                    <hr class="border-zinc-800/80">
 
-                    <h3 class="font-bold text-sm text-zinc-400" data-i18n="heading_user_posts">Posts by user</h3>
-                    <div id="user-posts-container" class="space-y-4 min-h-[150px]">
-                        <!-- Target user posts -->
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-400" data-i18n="heading_user_posts">Posts by user</h3>
+                    <div id="user-posts-container" class="space-y-4 min-h-[140px] stagger-list">
+                        <!-- Посты выбранного участника -->
                     </div>
                 </div>
             </section>
@@ -649,68 +532,68 @@
         </main>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION BAR -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 glass-nav border-t border-zinc-800 px-6 py-3 flex justify-around items-center z-40">
-        <button onclick="switchTab('feed')" id="mobile-nav-feed" class="btn-circle flex-col gap-1 text-white">
-            <i class="fa-solid fa-house text-lg"></i>
-            <span class="text-[10px] font-medium" data-i18n="nav_feed">Feed</span>
+    <!-- ЕДИНАЯ ПЛАВАЮЩАЯ ПАНЕЛЬ НАВИГАЦИИ (DOCK) -->
+    <nav class="floating-dock" aria-label="Main Navigation">
+        <button onclick="switchTab('feed')" id="dock-feed" class="dock-item active">
+            <i class="fa-solid fa-house"></i>
+            <span data-i18n="nav_feed">Feed</span>
         </button>
-        <button onclick="switchTab('explore')" id="mobile-nav-explore" class="btn-circle flex-col gap-1 text-zinc-500">
-            <i class="fa-solid fa-compass text-lg"></i>
-            <span class="text-[10px] font-medium" data-i18n="nav_explore">Explore</span>
+        <button onclick="switchTab('explore')" id="dock-explore" class="dock-item">
+            <i class="fa-solid fa-compass"></i>
+            <span data-i18n="nav_explore">Explore</span>
         </button>
-        <button onclick="openCreatePostModal()" class="w-12 h-12 rounded-full bg-white text-black font-bold flex items-center justify-center shadow-lg -mt-5 border-4 border-black">
+        <button onclick="openCreatePostModal()" class="dock-create-btn" aria-label="Create Post">
             <i class="fa-solid fa-plus text-lg"></i>
         </button>
-        <button onclick="switchTab('profile')" id="mobile-nav-profile" class="btn-circle flex-col gap-1 text-zinc-500">
-            <i class="fa-solid fa-user text-lg"></i>
-            <span class="text-[10px] font-medium" data-i18n="nav_profile">Profile</span>
+        <button onclick="switchTab('profile')" id="dock-profile" class="dock-item">
+            <i class="fa-solid fa-user"></i>
+            <span data-i18n="nav_profile">Profile</span>
         </button>
-    </div>
+    </nav>
 
-    <!-- MODALS OVERLAY CONTAINER -->
-    
-    <!-- 1. AUTH MODAL -->
-    <div id="modal-auth" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="glass-panel w-full max-w-md p-6 sm:p-8 space-y-6 relative border border-zinc-800">
+    <!-- ================= МОДАЛЬНЫЕ ОКНА ================= -->
+
+    <!-- 1. АВТОРИЗАЦИЯ / РЕГИСТРАЦИЯ -->
+    <div id="modal-auth" onclick="handleBackdropClick(event, 'modal-auth')" class="modal-backdrop fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal-card glass-panel w-full max-w-md p-6 sm:p-8 space-y-6 relative border border-zinc-800">
             <button onclick="closeModal('modal-auth')" class="absolute top-5 right-5 btn-circle w-8 h-8 bg-zinc-900 text-zinc-400 hover:text-white">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
             <div class="flex p-1 bg-zinc-900/90 rounded-2xl border border-zinc-800">
-                <button id="auth-tab-login" onclick="switchAuthMode('login')" class="flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-white text-black" data-i18n="tab_login">Log In</button>
-                <button id="auth-tab-register" onclick="switchAuthMode('register')" class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-zinc-400" data-i18n="tab_register">Register</button>
+                <button id="auth-tab-login" onclick="switchAuthMode('login')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white text-black" data-i18n="tab_login">Log In</button>
+                <button id="auth-tab-register" onclick="switchAuthMode('register')" class="flex-1 py-2 rounded-xl text-xs font-bold text-zinc-400" data-i18n="tab_register">Register</button>
             </div>
 
             <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_username">Username</label>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="label_username">Username</label>
                     <input type="text" id="login-username" required data-i18n-placeholder="placeholder_username" placeholder="Enter username..." class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_password">Password</label>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="label_password">Password</label>
                     <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                 </div>
-                <button type="submit" id="btn-submit-login" class="w-full py-3.5 rounded-2xl btn-black-white font-bold text-sm shadow-lg mt-2" data-i18n="btn_login_submit">Log In to SNDK</button>
+                <button type="submit" class="w-full py-3.5 rounded-2xl btn-black-white font-bold text-sm shadow-lg mt-2" data-i18n="btn_login_submit">Log In to SNDK</button>
             </form>
 
             <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 hidden">
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_fullname">Full Name</label>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="label_fullname">Full Name</label>
                     <input type="text" id="reg-name" required placeholder="Alex Mercer" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_username">Username</label>
+                        <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="label_username">Username</label>
                         <input type="text" id="reg-username" required placeholder="alex99" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_age_field">Age</label>
+                        <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="label_age_field">Age</label>
                         <input type="number" id="reg-age" required min="1" max="120" placeholder="24" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_password">Password</label>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="label_password">Password</label>
                     <input type="password" id="reg-password" required data-i18n-placeholder="placeholder_password" placeholder="Create strong password..." class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                 </div>
                 <button type="submit" class="w-full py-3.5 rounded-2xl btn-black-white font-bold text-sm shadow-lg mt-2" data-i18n="btn_register_submit">Create Account</button>
@@ -718,28 +601,34 @@
         </div>
     </div>
 
-    <!-- 2. CREATE POST MODAL -->
-    <div id="modal-create-post" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="glass-panel w-full max-w-lg p-6 sm:p-8 space-y-6 relative border border-zinc-800">
+    <!-- 2. СОЗДАНИЕ ПОСТА -->
+    <div id="modal-create-post" onclick="handleBackdropClick(event, 'modal-create-post')" class="modal-backdrop fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal-card glass-panel w-full max-w-lg p-6 sm:p-8 space-y-5 relative border border-zinc-800">
             <button onclick="closeModal('modal-create-post')" class="absolute top-5 right-5 btn-circle w-8 h-8 bg-zinc-900 text-zinc-400 hover:text-white">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
-            <h3 class="text-xl font-bold flex items-center gap-2">
+            <h3 class="text-xl font-bold flex items-center gap-2.5">
                 <i class="fa-solid fa-pen-nib text-zinc-400"></i>
                 <span data-i18n="title_create_post">Create New Post</span>
             </h3>
 
             <form onsubmit="handleCreatePost(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_post_title">Post Title</label>
-                    <input type="text" id="post-title" required data-i18n-placeholder="placeholder_post_title" placeholder="Headline or brief concept..." class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider" data-i18n="label_post_title">Post Title</label>
+                        <span id="title-char-count" class="text-[11px] text-zinc-500">0 / 100</span>
+                    </div>
+                    <input type="text" id="post-title" maxlength="100" oninput="updateCharCounters()" required data-i18n-placeholder="placeholder_post_title" placeholder="Headline or brief concept..." class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_post_content">Content</label>
-                    <textarea id="post-body" required rows="4" data-i18n-placeholder="placeholder_post_content" placeholder="What's happening?" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-sm focus:outline-none focus:border-white transition resize-none"></textarea>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider" data-i18n="label_post_content">Content</label>
+                        <span id="body-char-count" class="text-[11px] text-zinc-500">0 / 1000</span>
+                    </div>
+                    <textarea id="post-body" maxlength="1000" oninput="updateCharCounters()" required rows="4" data-i18n-placeholder="placeholder_post_content" placeholder="What's happening?" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-sm focus:outline-none focus:border-white transition resize-none"></textarea>
                 </div>
-                <div class="flex justify-end gap-3 pt-2">
+                <div class="flex justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closeModal('modal-create-post')" class="px-5 py-2.5 rounded-2xl text-xs font-semibold btn-outline-white" data-i18n="btn_cancel">Cancel</button>
                     <button type="submit" class="px-6 py-2.5 rounded-2xl btn-black-white text-xs font-bold" data-i18n="btn_publish">Publish Post</button>
                 </div>
@@ -747,39 +636,39 @@
         </div>
     </div>
 
-    <!-- 3. EDIT POST MODAL -->
-    <div id="modal-edit-post" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="glass-panel w-full max-w-lg p-6 sm:p-8 space-y-6 relative border border-zinc-800">
+    <!-- 3. РЕДАКТИРОВАНИЕ ПОСТА (ОБЪЕДИНЕННОЕ СОХРАНЕНИЕ) -->
+    <div id="modal-edit-post" onclick="handleBackdropClick(event, 'modal-edit-post')" class="modal-backdrop fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal-card glass-panel w-full max-w-lg p-6 sm:p-8 space-y-5 relative border border-zinc-800">
             <button onclick="closeModal('modal-edit-post')" class="absolute top-5 right-5 btn-circle w-8 h-8 bg-zinc-900 text-zinc-400 hover:text-white">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
-            <h3 class="text-xl font-bold flex items-center gap-2">
+            <h3 class="text-xl font-bold flex items-center gap-2.5">
                 <i class="fa-solid fa-sliders text-zinc-400"></i>
                 <span data-i18n="title_edit_post">Edit Publication</span>
             </h3>
 
-            <input type="hidden" id="edit-post-id">
-            <div class="space-y-4">
+            <form onsubmit="handleSavePostChanges(event)" class="space-y-4">
+                <input type="hidden" id="edit-post-id">
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_update_title">Update Title</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="edit-post-title" class="flex-1 bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-white transition">
-                        <button type="button" onclick="handleSavePostTitle()" class="px-4 py-2.5 rounded-2xl btn-black-white text-xs font-bold" data-i18n="btn_save_title">Save Title</button>
-                    </div>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="label_post_title">Post Title</label>
+                    <input type="text" id="edit-post-title" maxlength="100" required class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="label_update_body">Update Body</label>
-                    <textarea id="edit-post-body" rows="4" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-sm focus:outline-none focus:border-white transition resize-none"></textarea>
-                    <button type="button" onclick="handleSavePostBody()" class="w-full mt-2 py-2.5 rounded-2xl btn-black-white text-xs font-bold" data-i18n="btn_save_body">Save Body Content</button>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="label_post_content">Content</label>
+                    <textarea id="edit-post-body" maxlength="1000" required rows="4" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-sm focus:outline-none focus:border-white transition resize-none"></textarea>
                 </div>
-            </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-edit-post')" class="px-5 py-2.5 rounded-2xl text-xs font-semibold btn-outline-white" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-2xl btn-black-white text-xs font-bold" data-i18n="btn_save_changes">Save Changes</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- 4. COMMENTS MODAL -->
-    <div id="modal-comments" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="glass-panel w-full max-w-xl p-6 sm:p-8 space-y-6 relative border border-zinc-800 max-h-[85vh] flex flex-col">
+    <!-- 4. КОММЕНТАРИИ -->
+    <div id="modal-comments" onclick="handleBackdropClick(event, 'modal-comments')" class="modal-backdrop fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal-card glass-panel w-full max-w-xl p-6 sm:p-8 space-y-5 relative border border-zinc-800 max-h-[85vh] flex flex-col">
             <button onclick="closeModal('modal-comments')" class="absolute top-5 right-5 btn-circle w-8 h-8 bg-zinc-900 text-zinc-400 hover:text-white">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -792,11 +681,11 @@
                 <p id="comments-post-title" class="text-xs text-zinc-400 truncate mt-1"></p>
             </div>
 
-            <div id="comments-list" class="flex-1 overflow-y-auto space-y-3 pr-1 min-h-[150px]">
-                <!-- Dynamic Comments -->
+            <div id="comments-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 min-h-[150px]">
+                <!-- Список комментариев -->
             </div>
 
-            <form onsubmit="handleCreateComment(event)" class="flex items-center gap-2 pt-2 border-t border-zinc-800">
+            <form onsubmit="handleCreateComment(event)" class="flex items-center gap-2 pt-3 border-t border-zinc-800/80">
                 <input type="text" id="comment-text-input" required data-i18n-placeholder="placeholder_comment" placeholder="Write a comment..." class="flex-1 bg-zinc-900 border border-zinc-800 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-white transition">
                 <button type="submit" class="btn-circle w-10 h-10 bg-white text-black font-bold shrink-0">
                     <i class="fa-solid fa-paper-plane text-xs"></i>
@@ -805,14 +694,14 @@
         </div>
     </div>
 
-    <!-- 4.5. EDIT COMMENT MODAL -->
-    <div id="modal-edit-comment" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="glass-panel w-full max-w-md p-6 sm:p-8 space-y-6 relative border border-zinc-800">
+    <!-- 5. РЕДАКТИРОВАНИЕ КОММЕНТАРИЯ -->
+    <div id="modal-edit-comment" onclick="handleBackdropClick(event, 'modal-edit-comment')" class="modal-backdrop fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal-card glass-panel w-full max-w-md p-6 sm:p-8 space-y-5 relative border border-zinc-800">
             <button onclick="closeModal('modal-edit-comment')" class="absolute top-5 right-5 btn-circle w-8 h-8 bg-zinc-900 text-zinc-400 hover:text-white">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
-            <h3 class="text-xl font-bold flex items-center gap-2">
+            <h3 class="text-lg font-bold flex items-center gap-2">
                 <i class="fa-solid fa-pen text-zinc-400"></i>
                 <span data-i18n="title_edit_comment">Edit Comment</span>
             </h3>
@@ -826,40 +715,57 @@
         </div>
     </div>
 
-    <!-- 5. API SETTINGS & LANGUAGE MODAL -->
-    <div id="modal-api-settings" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="glass-panel w-full max-w-md p-6 sm:p-8 space-y-6 relative border border-zinc-800">
+    <!-- 6. КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ (ВМЕСТО СИСТЕМНОГО CONFIRM) -->
+    <div id="modal-confirm" onclick="handleBackdropClick(event, 'modal-confirm')" class="modal-backdrop fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal-card glass-panel w-full max-w-sm p-6 space-y-5 relative border border-zinc-800 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-950/60 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto text-lg">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div class="space-y-1.5">
+                <h3 id="confirm-modal-title" class="text-base font-bold text-white">Confirm Action</h3>
+                <p id="confirm-modal-desc" class="text-xs text-zinc-400">Are you sure you want to proceed? This action cannot be undone.</p>
+            </div>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 rounded-2xl text-xs font-semibold btn-outline-white" data-i18n="btn_cancel">Cancel</button>
+                <button type="button" id="confirm-modal-action-btn" class="flex-1 py-2.5 rounded-2xl text-xs font-bold bg-red-500 hover:bg-red-600 text-white" data-i18n="btn_confirm_delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. НАСТРОЙКИ API И ЯЗЫКА -->
+    <div id="modal-api-settings" onclick="handleBackdropClick(event, 'modal-api-settings')" class="modal-backdrop fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal-card glass-panel w-full max-w-md p-6 sm:p-8 space-y-5 relative border border-zinc-800">
             <button onclick="closeModal('modal-api-settings')" class="absolute top-5 right-5 btn-circle w-8 h-8 bg-zinc-900 text-zinc-400 hover:text-white">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
             <h3 class="text-xl font-bold flex items-center gap-2">
                 <i class="fa-solid fa-gear text-zinc-400"></i>
-                <span data-i18n="settings_title">Backend Settings</span>
+                <span data-i18n="settings_title">Settings</span>
             </h3>
 
             <div class="space-y-4">
-                <div class="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2">
+                <div class="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2.5">
                     <label class="block text-xs font-bold text-zinc-300 uppercase tracking-wider" data-i18n="settings_language">Interface Language</label>
-                    <div class="flex p-1 bg-zinc-900 rounded-2xl border border-zinc-800">
-                        <button type="button" id="lang-btn-ru" onclick="changeLanguage('ru')" class="flex-1 py-1.5 rounded-xl text-xs font-bold transition-all text-zinc-400">Русский</button>
-                        <button type="button" id="lang-btn-en" onclick="changeLanguage('en')" class="flex-1 py-1.5 rounded-xl text-xs font-bold transition-all bg-white text-black">English</button>
+                    <div class="flex p-1 bg-zinc-950 rounded-2xl border border-zinc-800">
+                        <button type="button" id="lang-btn-ru" onclick="changeLanguage('ru')" class="flex-1 py-2 rounded-xl text-xs font-bold text-zinc-400">Русский</button>
+                        <button type="button" id="lang-btn-en" onclick="changeLanguage('en')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white text-black">English</button>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-zinc-400 mb-1 uppercase tracking-wider" data-i18n="settings_api_url">FastAPI Server URL</label>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider" data-i18n="settings_api_url">FastAPI Server URL</label>
                     <input type="text" id="api-base-url" value="http://localhost:8000" class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-white transition">
                 </div>
 
-                <div class="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between">
+                <div class="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between gap-3">
                     <div>
                         <div class="text-sm font-bold" data-i18n="settings_demo_mode">Demo / Local Mode</div>
-                        <div class="text-xs text-zinc-500" data-i18n="settings_demo_desc">Fallback to mock data when backend offline</div>
+                        <div class="text-xs text-zinc-500" data-i18n="settings_demo_desc">Use mock data when backend is offline</div>
                     </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
                         <input type="checkbox" id="demo-mode-toggle" class="sr-only peer" onchange="toggleDemoMode(this.checked)">
-                        <div class="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-white"></div>
+                        <div class="w-11 h-6 bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-black after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-white"></div>
                     </label>
                 </div>
             </div>
@@ -868,8 +774,8 @@
         </div>
     </div>
 
-    <!-- TOAST NOTIFICATIONS -->
-    <div id="toast-container" class="fixed bottom-20 sm:bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- УВЕДОМЛЕНИЯ (TOASTS) -->
+    <div id="toast-container" class="fixed bottom-24 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
         const STATE = {
@@ -877,37 +783,38 @@
             token: localStorage.getItem('sndk_token') || null,
             currentUser: JSON.parse(localStorage.getItem('sndk_user') || 'null'),
             demoMode: localStorage.getItem('sndk_demo_mode') !== 'false',
-            lang: localStorage.getItem('sndk_lang') || 'en',
+            lang: localStorage.getItem('sndk_lang') || 'ru',
             activeTab: 'feed',
+            feedFilter: 'all',
             posts: [],
             users: [],
-            activeCommentPostId: null
+            activeCommentPostId: null,
+            confirmCallback: null
         };
 
         const I18N = {
             ru: {
-                demo_mode: "Демо-режим",
-                api_connected: "API Подключен",
+                demo_mode: "Демо",
+                api_connected: "API Online",
                 login: "Войти",
                 register: "Регистрация",
                 logout: "Выйти",
                 guest: "Гость",
                 nav_feed: "Лента",
-                nav_explore: "Сообщество",
-                nav_profile: "Мой профиль",
-                btn_new_post: "Новый пост",
-                app_description: "Черно-белая социальная сеть. Скорость и минимализм.",
+                nav_explore: "Люди",
+                nav_profile: "Профиль",
                 quick_post_placeholder: "Что у вас нового? Поделитесь в SNDK...",
                 feed_all_posts: "Все посты",
+                feed_liked_posts: "Понравившиеся",
                 explore_title: "Сообщество",
-                explore_subtitle: "Найдите других участников в сети SNDK.",
+                explore_subtitle: "Участники социальной сети SNDK.",
                 search_placeholder: "Поиск по имени или никнейму...",
                 unit_years: "лет",
-                label_user_id: "ID пользователя",
-                label_posts: "Публикаций",
-                heading_user_posts: "Публикации пользователя",
+                label_user_id: "ID профиля",
+                label_posts: "Постов",
+                heading_user_posts: "Публикации",
                 btn_delete_account: "Удалить аккаунт",
-                btn_back_explore: "Назад к сообществу",
+                btn_back_explore: "Назад к списку",
                 label_age: "Возраст:",
                 tab_login: "Вход",
                 tab_register: "Регистрация",
@@ -919,59 +826,63 @@
                 label_fullname: "Полное имя",
                 label_age_field: "Возраст",
                 btn_register_submit: "Создать аккаунт",
-                title_create_post: "Создать новый пост",
-                label_post_title: "Заголовок поста",
-                placeholder_post_title: "Заголовок или краткая суть...",
-                label_post_content: "Текст поста",
-                placeholder_post_content: "Что нового?",
+                title_create_post: "Новая публикация",
+                label_post_title: "Заголовок",
+                placeholder_post_title: "О чём этот пост?",
+                label_post_content: "Текст",
+                placeholder_post_content: "Поделитесь мыслями...",
                 btn_cancel: "Отмена",
                 btn_publish: "Опубликовать",
-                title_edit_post: "Редактировать публикацию",
-                label_update_title: "Изменить заголовок",
-                btn_save_title: "Сохранить заголовок",
-                label_update_body: "Изменить текст",
-                btn_save_body: "Сохранить текст",
+                title_edit_post: "Редактировать пост",
+                btn_save_changes: "Сохранить изменения",
                 title_comments: "Комментарии",
                 title_edit_comment: "Редактировать комментарий",
-                btn_save_comment: "Сохранить комментарий",
+                btn_save_comment: "Сохранить",
                 placeholder_comment: "Напишите комментарий...",
-                no_comments: "Комментариев пока нет. Напишите первый!",
+                no_comments: "Комментариев пока нет. Будьте первым!",
                 settings_title: "Настройки",
                 settings_language: "Язык интерфейса",
                 settings_api_url: "URL сервера FastAPI",
                 settings_demo_mode: "Демо-режим",
-                settings_demo_desc: "Использовать локальные данные, если бэкенд оффлайн",
-                btn_save_settings: "Сохранить и обновить",
-                no_posts_yet: "Пока нет публикаций. Будьте первым!",
+                settings_demo_desc: "Локальные данные при недоступности сервера",
+                btn_save_settings: "Сохранить",
+                no_posts_yet: "Пока нет публикаций.",
+                no_liked_posts: "Вы ещё не оценили ни одного поста.",
                 no_users_found: "Участники не найдены.",
-                toast_login_required: "Войдите, чтобы выполнять действие",
-                toast_post_created: "Пост успешно опубликован!",
-                toast_account_deleted: "Аккаунт успешно удален",
-                toast_logged_out: "Вы успешно вышли из аккаунта",
+                btn_confirm_delete: "Удалить",
+                confirm_post_title: "Удалить публикацию?",
+                confirm_post_desc: "Публикация и все комментарии к ней будут удалены безвозвратно.",
+                confirm_account_title: "Удалить аккаунт?",
+                confirm_account_desc: "Ваш профиль и публикации будут удалены навсегда.",
+                toast_login_required: "Войдите в аккаунт для этого действия",
+                toast_post_created: "Публикация создана!",
+                toast_post_updated: "Публикация обновлена",
+                toast_post_deleted: "Публикация удалена",
+                toast_account_deleted: "Аккаунт удалён",
+                toast_logged_out: "Вы вышли из аккаунта",
                 toast_settings_saved: "Настройки сохранены",
-                toast_comment_updated: "Комментарий обновлен"
+                toast_comment_updated: "Комментарий обновлён"
             },
             en: {
-                demo_mode: "Demo Mode",
-                api_connected: "API Connected",
+                demo_mode: "Demo",
+                api_connected: "API Online",
                 login: "Log In",
                 register: "Register",
                 logout: "Log Out",
-                guest: "Guest User",
+                guest: "Guest",
                 nav_feed: "Feed",
-                nav_explore: "Explore Community",
-                nav_profile: "My Profile",
-                btn_new_post: "New Post",
-                app_description: "Black & White Social Experience. Pure speed & minimalism.",
+                nav_explore: "Explore",
+                nav_profile: "Profile",
                 quick_post_placeholder: "What's on your mind? Share on SNDK...",
                 feed_all_posts: "All Posts",
+                feed_liked_posts: "Liked",
                 explore_title: "Explore Community",
-                explore_subtitle: "Discover other members registered on SNDK network.",
+                explore_subtitle: "Members registered on the SNDK network.",
                 search_placeholder: "Search users by name or nickname...",
                 unit_years: "years old",
                 label_user_id: "User ID",
                 label_posts: "Posts",
-                heading_user_posts: "Posts by user",
+                heading_user_posts: "Publications",
                 btn_delete_account: "Delete Account",
                 btn_back_explore: "Back to Explore",
                 label_age: "Age:",
@@ -980,41 +891,46 @@
                 label_username: "Username",
                 placeholder_username: "Enter username...",
                 label_password: "Password",
-                placeholder_password: "Create strong password...",
+                placeholder_password: "Create password...",
                 btn_login_submit: "Log In to SNDK",
                 label_fullname: "Full Name",
                 label_age_field: "Age",
                 btn_register_submit: "Create Account",
-                title_create_post: "Create New Post",
-                label_post_title: "Post Title",
-                placeholder_post_title: "Headline or brief concept...",
+                title_create_post: "New Publication",
+                label_post_title: "Title",
+                placeholder_post_title: "What is this post about?",
                 label_post_content: "Content",
-                placeholder_post_content: "What's happening?",
+                placeholder_post_content: "Share your thoughts...",
                 btn_cancel: "Cancel",
-                btn_publish: "Publish Post",
+                btn_publish: "Publish",
                 title_edit_post: "Edit Publication",
-                label_update_title: "Update Title",
-                btn_save_title: "Save Title",
-                label_update_body: "Update Body",
-                btn_save_body: "Save Body Content",
+                btn_save_changes: "Save Changes",
                 title_comments: "Comments",
                 title_edit_comment: "Edit Comment",
-                btn_save_comment: "Save Comment",
+                btn_save_comment: "Save",
                 placeholder_comment: "Write a comment...",
-                no_comments: "No comments yet. Write the first one!",
-                settings_title: "Backend Settings",
+                no_comments: "No comments yet. Be the first!",
+                settings_title: "Settings",
                 settings_language: "Interface Language",
                 settings_api_url: "FastAPI Server URL",
                 settings_demo_mode: "Demo / Local Mode",
-                settings_demo_desc: "Fallback to mock data when backend offline",
-                btn_save_settings: "Save & Reconnect",
-                no_posts_yet: "No posts published yet. Be the first!",
+                settings_demo_desc: "Use mock data when backend is offline",
+                btn_save_settings: "Save",
+                no_posts_yet: "No posts published yet.",
+                no_liked_posts: "You haven't liked any posts yet.",
                 no_users_found: "No members found.",
+                btn_confirm_delete: "Delete",
+                confirm_post_title: "Delete publication?",
+                confirm_post_desc: "This publication and its comments will be permanently removed.",
+                confirm_account_title: "Delete account?",
+                confirm_account_desc: "Your profile and publications will be permanently deleted.",
                 toast_login_required: "Please log in to perform this action",
-                toast_post_created: "Post created successfully!",
-                toast_account_deleted: "Account permanently deleted",
+                toast_post_created: "Publication created!",
+                toast_post_updated: "Publication updated",
+                toast_post_deleted: "Publication deleted",
+                toast_account_deleted: "Account deleted",
                 toast_logged_out: "Logged out successfully",
-                toast_settings_saved: "Settings updated",
+                toast_settings_saved: "Settings saved",
                 toast_comment_updated: "Comment updated"
             }
         };
@@ -1024,6 +940,7 @@
         }
 
         function applyLanguage() {
+            document.documentElement.lang = STATE.lang;
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 el.innerText = t(key);
@@ -1034,15 +951,23 @@
                 el.placeholder = t(key);
             });
 
+            const headerLang = document.getElementById('header-lang-indicator');
+            if (headerLang) headerLang.innerText = STATE.lang.toUpperCase();
+
+            const badge = document.getElementById('connection-badge');
+            if (badge) {
+                badge.innerText = STATE.demoMode ? t('demo_mode') : t('api_connected');
+            }
+
             const btnRu = document.getElementById('lang-btn-ru');
             const btnEn = document.getElementById('lang-btn-en');
             if (btnRu && btnEn) {
                 if (STATE.lang === 'ru') {
-                    btnRu.className = "flex-1 py-1.5 rounded-xl text-xs font-bold transition-all bg-white text-black";
-                    btnEn.className = "flex-1 py-1.5 rounded-xl text-xs font-bold transition-all text-zinc-400";
+                    btnRu.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-white text-black";
+                    btnEn.className = "flex-1 py-2 rounded-xl text-xs font-bold text-zinc-400";
                 } else {
-                    btnEn.className = "flex-1 py-1.5 rounded-xl text-xs font-bold transition-all bg-white text-black";
-                    btnRu.className = "flex-1 py-1.5 rounded-xl text-xs font-bold transition-all text-zinc-400";
+                    btnEn.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-white text-black";
+                    btnRu.className = "flex-1 py-2 rounded-xl text-xs font-bold text-zinc-400";
                 }
             }
 
@@ -1053,8 +978,12 @@
             STATE.lang = lang;
             localStorage.setItem('sndk_lang', lang);
             applyLanguage();
-            if (STATE.posts.length > 0) renderPostsContainer(document.getElementById('posts-container'), STATE.posts);
+            renderFilteredFeed();
             if (STATE.users.length > 0) renderUsersList(STATE.users);
+        }
+
+        function quickToggleLanguage() {
+            changeLanguage(STATE.lang === 'ru' ? 'en' : 'ru');
         }
 
         const MOCK = {
@@ -1066,8 +995,8 @@
             posts: [
                 {
                     id: 101,
-                    title: "Welcome to SNDK Social Platform",
-                    body: "Experience ultra-sleek monochrome design paired with lightning fast FastAPI performance. Feel free to like, edit, or comment!",
+                    title: "Добро пожаловать в SNDK",
+                    body: "Минималистичная чёрно-белая социальная платформа с мгновенным откликом, плавной навигацией и поддержкой FastAPI.",
                     author_id: 3,
                     author: { id: 3, name: "SNDK Official", username: "sndk_dev", age: 29 },
                     likes_count: 14,
@@ -1076,8 +1005,8 @@
                 },
                 {
                     id: 102,
-                    title: "Minimalist Aesthetic Design System",
-                    body: "Black & White user interfaces remove distractions and keep the spotlight on high quality thoughts and creative content.",
+                    title: "Эстетика монохромного интерфейса",
+                    body: "Чёрно-белая палитра убирает визуальный шум и фокусирует внимание на главном — ваших мыслях и общении.",
                     author_id: 1,
                     author: { id: 1, name: "Alexander Wright", username: "alex_wright", age: 26 },
                     likes_count: 8,
@@ -1087,11 +1016,11 @@
             ],
             comments: {
                 101: [
-                    { id: 1, text: "Loving this clean UI animation aesthetic!", post_id: 101, author: { id: 2, name: "Elena Rostova", username: "elena_r", age: 22 } },
-                    { id: 2, text: "Fast API backend ready to go!", post_id: 101, author: { id: 3, name: "SNDK Official", username: "sndk_dev", age: 29 } }
+                    { id: 1, text: "Очень плавный и чистый интерфейс!", post_id: 101, author: { id: 2, name: "Elena Rostova", username: "elena_r", age: 22 } },
+                    { id: 2, text: "FastAPI бэкенд подключается в один клик.", post_id: 101, author: { id: 3, name: "SNDK Official", username: "sndk_dev", age: 29 } }
                 ],
                 102: [
-                    { id: 3, text: "Monochrome looks super high end.", post_id: 102, author: { id: 1, name: "Alexander Wright", username: "alex_wright", age: 26 } }
+                    { id: 3, text: "Ничего лишнего, только контент.", post_id: 102, author: { id: 1, name: "Alexander Wright", username: "alex_wright", age: 26 } }
                 ]
             }
         };
@@ -1138,7 +1067,7 @@
         }
 
         async function mockApiCall(endpoint, method, body, isForm) {
-            await new Promise(r => setTimeout(r, 100));
+            await new Promise(r => setTimeout(r, 80));
 
             if (endpoint === '/login' && method === 'POST') {
                 const username = isForm ? body.get('username') : body.username;
@@ -1168,14 +1097,11 @@
             if (endpoint.startsWith('/users/')) {
                 const parts = endpoint.split('/');
                 if (parts[2] === 'delete_account') {
-                    STATE.posts = MOCK.posts.filter(p => p.author_id !== STATE.currentUser.id);
-                    logout();
-                    return { ok: true, message: "account has deleted" };
+                    MOCK.posts = MOCK.posts.filter(p => p.author_id !== STATE.currentUser?.id);
+                    return { ok: true };
                 }
                 const userId = parseInt(parts[2]);
-                if (isNaN(userId)) {
-                    return MOCK.users;
-                }
+                if (isNaN(userId)) return MOCK.users;
                 const user = MOCK.users.find(u => u.id === userId);
                 if (!user) throw new Error('User not found');
                 return user;
@@ -1183,11 +1109,9 @@
 
             if (endpoint === '/posts/' && method === 'GET') {
                 MOCK.posts.forEach(p => {
-                    if (MOCK.comments[p.id]) {
-                        p.comment_count = MOCK.comments[p.id].length;
-                    }
+                    if (MOCK.comments[p.id]) p.comment_count = MOCK.comments[p.id].length;
                 });
-                return MOCK.posts;
+                return [...MOCK.posts];
             }
 
             if (endpoint.startsWith('/posts/') && method === 'GET') {
@@ -1196,11 +1120,6 @@
                     const username = parts[2];
                     const targetUser = MOCK.users.find(u => u.username === username);
                     if (!targetUser) return [];
-                    MOCK.posts.forEach(p => {
-                        if (MOCK.comments[p.id]) {
-                            p.comment_count = MOCK.comments[p.id].length;
-                        }
-                    });
                     return MOCK.posts.filter(p => p.author_id === targetUser.id);
                 }
             }
@@ -1221,27 +1140,31 @@
                 return newPost;
             }
 
+            if (endpoint.startsWith('/posts/') && method === 'PATCH' && !endpoint.includes('/comment/')) {
+                const parts = endpoint.split('/');
+                const postId = parseInt(parts[2]);
+                const post = MOCK.posts.find(p => p.id === postId);
+                if (post && body) {
+                    if (body.title !== undefined) post.title = body.title;
+                    if (body.body !== undefined) post.body = body.body;
+                }
+                return post || { ok: true };
+            }
+
             if (endpoint.includes('/likes') && method === 'POST') {
                 const postId = parseInt(endpoint.split('/')[2]);
                 const post = MOCK.posts.find(p => p.id === postId);
-                if (post) {
-                    post.is_liked = !post.is_liked;
-                    if (post.likes_count === undefined) post.likes_count = 0;
-                    post.likes_count += post.is_liked ? 1 : -1;
-                    if (post.likes_count < 0) post.likes_count = 0;
-                    return { ok: post.is_liked };
-                }
+                if (post) return { ok: post.is_liked };
             }
 
             if (endpoint.includes('/comment') && method === 'POST') {
                 const postId = parseInt(endpoint.split('/')[2]);
                 const urlObj = new URL('http://dummy.com' + endpoint);
-                const text = urlObj.searchParams.get('text') || 'Nice post!';
+                const text = urlObj.searchParams.get('text') || '';
                 const author = STATE.currentUser || MOCK.users[0];
                 const comment = { id: Date.now(), text, post_id: postId, author };
                 if (!MOCK.comments[postId]) MOCK.comments[postId] = [];
                 MOCK.comments[postId].push(comment);
-                
                 const post = MOCK.posts.find(p => p.id === postId);
                 if (post) post.comment_count = MOCK.comments[postId].length;
                 return comment;
@@ -1291,6 +1214,15 @@
             applyLanguage();
             loadPosts();
             loadUsers();
+
+            // Закрытие активного модального окна по клавише Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-backdrop.is-open').forEach(modal => {
+                        closeModal(modal.id);
+                    });
+                }
+            });
         }
 
         function updateUserHeaderUI() {
@@ -1336,76 +1268,88 @@
             }
         }
 
-        /* PREMIUM TAB SWITCHING: crossfade + animated height lock prevents jumps. */
-        let isSwitchingTab = false;
+        /* ЧИСТОЕ И ПЛАВНОЕ ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК */
         function switchTab(tab) {
-            if (isSwitchingTab) return;
             if (STATE.activeTab === tab && tab !== 'user-details') return;
-
-            const prevTab = STATE.activeTab;
             const nextEl = document.getElementById(`view-${tab}`);
             if (!nextEl) return;
 
-            isSwitchingTab = true;
             STATE.activeTab = tab;
 
-            /* Never animate or recalculate main height. The fixed sidebar and stable main
-               min-height keep navigation at exactly the same vertical position. */
             ['feed', 'explore', 'profile', 'user-details'].forEach(tKey => {
                 const el = document.getElementById(`view-${tKey}`);
                 if (!el) return;
                 el.classList.add('hidden');
-                el.classList.remove('view-exit', 'view-enter');
+                el.classList.remove('view-enter');
             });
 
             nextEl.classList.remove('hidden');
+            void nextEl.offsetWidth;
             nextEl.classList.add('view-enter');
 
             ['feed', 'explore', 'profile'].forEach(tKey => {
-                const navItem = document.getElementById(`nav-item-${tKey}`);
-                const mobItem = document.getElementById(`mobile-nav-${tKey}`);
-
-                if (navItem) {
-                    navItem.classList.toggle('active', tKey === tab);
-                    navItem.className = tKey === tab
-                        ? "active w-full h-12 flex items-center gap-4 px-5 rounded-2xl text-sm font-medium transition-all bg-zinc-900 text-white border border-zinc-800 shadow-md"
-                        : "w-full h-12 flex items-center gap-4 px-5 rounded-2xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900/60 transition-all border border-transparent";
-                }
-
-                if (mobItem) {
-                    mobItem.classList.toggle('active', tKey === tab);
-                    mobItem.classList.toggle('text-white', tKey === tab);
-                    mobItem.classList.toggle('text-zinc-500', tKey !== tab);
+                const dockBtn = document.getElementById(`dock-${tKey}`);
+                if (dockBtn) {
+                    dockBtn.classList.toggle('active', tKey === tab);
                 }
             });
 
-            if (tab === 'profile' && STATE.currentUser) loadMyPosts();
-
-            requestAnimationFrame(() => {
-                nextEl.classList.remove('view-enter');
-                isSwitchingTab = false;
-            });
+            if (tab === 'profile' && STATE.currentUser) {
+                loadMyPosts();
+            }
         }
 
-        async function loadPosts() {
+        function setFeedFilter(mode) {
+            STATE.feedFilter = mode;
+            const btnAll = document.getElementById('filter-feed-all');
+            const btnLiked = document.getElementById('filter-feed-liked');
+            if (mode === 'all') {
+                btnAll.className = "px-4 py-1.5 rounded-full bg-white text-black text-xs font-bold";
+                btnLiked.className = "px-4 py-1.5 rounded-full bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 text-xs font-semibold";
+            } else {
+                btnLiked.className = "px-4 py-1.5 rounded-full bg-white text-black text-xs font-bold";
+                btnAll.className = "px-4 py-1.5 rounded-full bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 text-xs font-semibold";
+            }
+            renderFilteredFeed();
+        }
+
+        function renderFilteredFeed() {
             const container = document.getElementById('posts-container');
+            const list = STATE.feedFilter === 'liked'
+                ? STATE.posts.filter(p => p.is_liked)
+                : STATE.posts;
+            const emptyMsg = STATE.feedFilter === 'liked' ? t("no_liked_posts") : t("no_posts_yet");
+            renderPostsContainer(container, list, emptyMsg);
+        }
+
+        async function loadPosts(animateBtn = false) {
+            const container = document.getElementById('posts-container');
+            const refreshBtn = document.getElementById('btn-refresh-feed');
+            if (animateBtn && refreshBtn) {
+                refreshBtn.querySelector('i').classList.add('fa-spin');
+            }
+
             container.innerHTML = `
-                <div class="glass-panel p-6 shimmer h-28 w-full"></div>
-                <div class="glass-panel p-6 shimmer h-28 w-full"></div>
+                <div class="glass-panel p-6 shimmer h-32 w-full"></div>
+                <div class="glass-panel p-6 shimmer h-32 w-full"></div>
             `;
 
             try {
                 const data = await apiCall('/posts/');
                 STATE.posts = data;
-                renderPostsContainer(container, data);
+                renderFilteredFeed();
             } catch (e) {
-                container.innerHTML = `<div class="glass-panel p-6 text-center text-zinc-500 text-sm">${t("no_posts_yet")}</div>`;
+                container.innerHTML = `<div class="glass-panel p-8 text-center text-zinc-500 text-sm">${t("no_posts_yet")}</div>`;
+            } finally {
+                if (animateBtn && refreshBtn) {
+                    setTimeout(() => refreshBtn.querySelector('i').classList.remove('fa-spin'), 350);
+                }
             }
         }
 
-        function renderPostsContainer(container, posts) {
+        function renderPostsContainer(container, posts, customEmptyText = null) {
             if (!posts || posts.length === 0) {
-                container.innerHTML = `<div class="glass-panel p-8 text-center text-zinc-500 text-sm">${t("no_posts_yet")}</div>`;
+                container.innerHTML = `<div class="glass-panel p-8 text-center text-zinc-500 text-sm">${customEmptyText || t("no_posts_yet")}</div>`;
                 return;
             }
 
@@ -1415,47 +1359,46 @@
                 const authorId = post.author_id || (post.author ? post.author.id : null);
                 const initial = authorName ? authorName[0].toUpperCase() : '?';
                 const isMyPost = STATE.currentUser && post.author_id === STATE.currentUser.id;
-                
-                const likesCount = (post.likes_count !== undefined && post.likes_count !== null) ? post.likes_count : 0;
-                const commentCount = (post.comment_count !== undefined && post.comment_count !== null) ? post.comment_count : 0;
+                const likesCount = post.likes_count ?? 0;
+                const commentCount = post.comment_count ?? 0;
 
                 return `
-                    <article class="glass-panel p-5 space-y-3 hover:border-zinc-700/80 transition-all group">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3 cursor-pointer" onclick="viewUserProfile(${authorId}, '${escapeQuotes(authorUsername)}')">
-                                <div class="w-10 h-10 rounded-full bg-zinc-800 text-white font-bold flex items-center justify-center border border-zinc-700">
+                    <article class="glass-panel glass-panel-interactive p-5 space-y-3.5 group">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-3 cursor-pointer min-w-0" onclick="viewUserProfile(${authorId}, '${escapeQuotes(authorUsername)}')">
+                                <div class="w-10 h-10 rounded-full bg-zinc-800 text-white font-bold flex items-center justify-center border border-zinc-700 shrink-0">
                                     ${initial}
                                 </div>
-                                <div>
-                                    <h4 class="font-bold text-sm text-white group-hover:text-zinc-300 transition">${authorName}</h4>
-                                    <p class="text-xs text-zinc-500">@${authorUsername}</p>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-sm text-white group-hover:text-zinc-200 truncate">${escapeHtml(authorName)}</h4>
+                                    <p class="text-xs text-zinc-500 truncate">@${escapeHtml(authorUsername)}</p>
                                 </div>
                             </div>
 
                             ${isMyPost ? `
-                                <div class="flex items-center gap-1">
-                                    <button onclick="openEditPostModal(${post.id}, '${escapeQuotes(post.title)}', '${escapeQuotes(post.body)}')" class="btn-circle w-8 h-8 text-zinc-400 hover:text-white bg-zinc-900/50">
-                                        <i class="fa-solid fa-pen text-xs"></i>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button onclick="openEditPostModal(${post.id}, '${escapeQuotes(post.title)}', '${escapeQuotes(post.body)}')" class="btn-circle w-8 h-8 text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800">
+                                        <i class="fa-solid fa-pen text-[11px]"></i>
                                     </button>
-                                    <button onclick="deletePost(${post.id})" class="btn-circle w-8 h-8 text-zinc-400 hover:text-red-400 bg-zinc-900/50">
-                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    <button onclick="askDeletePost(${post.id})" class="btn-circle w-8 h-8 text-zinc-400 hover:text-red-400 bg-zinc-900 border border-zinc-800">
+                                        <i class="fa-solid fa-trash text-[11px]"></i>
                                     </button>
                                 </div>
                             ` : ''}
                         </div>
 
-                        <div class="space-y-1">
-                            <h3 class="font-black text-base text-white tracking-tight">${post.title}</h3>
-                            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${post.body}</p>
+                        <div class="space-y-1.5">
+                            <h3 class="font-extrabold text-base text-white tracking-tight">${escapeHtml(post.title)}</h3>
+                            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(post.body)}</p>
                         </div>
 
-                        <div class="flex items-center gap-4 border-t border-zinc-900 pt-3">
-                            <button onclick="toggleLike(${post.id}, this)" class="btn-circle px-3 py-1.5 rounded-full bg-zinc-900 text-xs font-semibold flex items-center gap-2 ${post.is_liked ? 'text-white border border-white' : 'text-zinc-400 border border-zinc-800 hover:text-white'}">
+                        <div class="flex items-center gap-2.5 border-t border-zinc-900 pt-3">
+                            <button onclick="toggleLike(${post.id}, this)" class="btn-circle px-3.5 py-1.5 rounded-full bg-zinc-900 text-xs font-semibold flex items-center gap-2 ${post.is_liked ? 'text-white border border-white' : 'text-zinc-400 border border-zinc-800 hover:text-white'}">
                                 <i class="${post.is_liked ? 'fa-solid' : 'fa-regular'} fa-heart text-xs ${post.is_liked ? 'text-white animate-pulse-heart' : ''}"></i>
                                 <span>${likesCount}</span>
                             </button>
 
-                            <button onclick="openCommentsModal(${post.id}, '${escapeQuotes(post.title)}')" class="btn-circle px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-400 hover:text-white flex items-center gap-2">
+                            <button onclick="openCommentsModal(${post.id}, '${escapeQuotes(post.title)}')" class="btn-circle px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-400 hover:text-white flex items-center gap-2">
                                 <i class="fa-regular fa-comment text-xs"></i>
                                 <span>${commentCount}</span>
                             </button>
@@ -1475,11 +1418,7 @@
             const post = STATE.posts.find(p => p.id === postId);
             if (post) {
                 post.is_liked = !post.is_liked;
-                if (post.likes_count === undefined || post.likes_count === null) {
-                    post.likes_count = 0;
-                }
-                post.likes_count += post.is_liked ? 1 : -1;
-                if (post.likes_count < 0) post.likes_count = 0;
+                post.likes_count = Math.max(0, (post.likes_count || 0) + (post.is_liked ? 1 : -1));
 
                 const countSpan = btnEl.querySelector('span');
                 const heartIcon = btnEl.querySelector('i');
@@ -1487,29 +1426,32 @@
                 if (heartIcon) {
                     heartIcon.className = `${post.is_liked ? 'fa-solid' : 'fa-regular'} fa-heart text-xs ${post.is_liked ? 'text-white animate-pulse-heart' : ''}`;
                 }
-                btnEl.className = `btn-circle px-3 py-1.5 rounded-full bg-zinc-900 text-xs font-semibold flex items-center gap-2 ${post.is_liked ? 'text-white border border-white' : 'text-zinc-400 border border-zinc-800 hover:text-white'}`;
+                btnEl.className = `btn-circle px-3.5 py-1.5 rounded-full bg-zinc-900 text-xs font-semibold flex items-center gap-2 ${post.is_liked ? 'text-white border border-white' : 'text-zinc-400 border border-zinc-800 hover:text-white'}`;
             }
 
             try {
                 await apiCall(`/posts/${postId}/likes`, 'POST');
+                if (STATE.feedFilter === 'liked') {
+                    renderFilteredFeed();
+                }
             } catch (e) {}
         }
 
         async function openCommentsModal(postId, postTitle) {
             STATE.activeCommentPostId = postId;
-            document.getElementById('comments-post-title').innerText = postTitle;
+            document.getElementById('comments-post-title').innerText = unescapeQuotes(postTitle);
             openModal('modal-comments');
             loadComments(postId);
         }
 
         async function loadComments(postId) {
             const container = document.getElementById('comments-list');
-            container.innerHTML = `<div class="shimmer h-12 rounded-2xl w-full"></div>`;
+            container.innerHTML = `<div class="shimmer h-14 rounded-2xl w-full"></div>`;
 
             try {
                 const comments = await apiCall(`/posts/${postId}/comments`);
                 if (!comments || comments.length === 0) {
-                    container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">${t("no_comments")}</p>`;
+                    container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">${t("no_comments")}</p>`;
                     return;
                 }
 
@@ -1517,17 +1459,17 @@
                     const isMyComment = STATE.currentUser && c.author && c.author.id === STATE.currentUser.id;
                     const authorName = c.author ? c.author.name : 'User';
                     return `
-                        <div class="p-3 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 flex items-center justify-between gap-3 text-xs">
-                            <div class="flex-1 pr-2">
-                                <div class="font-bold text-zinc-200">${authorName} <span class="font-normal text-zinc-500">@${c.author?.username || ''}</span></div>
-                                <div class="text-zinc-300 mt-1">${c.text}</div>
+                        <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 flex items-start justify-between gap-3 text-xs">
+                            <div class="flex-1 min-w-0">
+                                <div class="font-bold text-zinc-200">${escapeHtml(authorName)} <span class="font-normal text-zinc-500">@${escapeHtml(c.author?.username || '')}</span></div>
+                                <div class="text-zinc-300 mt-1 leading-relaxed break-words">${escapeHtml(c.text)}</div>
                             </div>
                             ${isMyComment ? `
                                 <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="openEditCommentModal(${postId}, ${c.id}, '${escapeQuotes(c.text)}')" class="btn-circle w-7 h-7 text-zinc-400 hover:text-white bg-zinc-900/50 border border-zinc-800">
+                                    <button onclick="openEditCommentModal(${postId}, ${c.id}, '${escapeQuotes(c.text)}')" class="btn-circle w-7 h-7 text-zinc-400 hover:text-white bg-zinc-950 border border-zinc-800">
                                         <i class="fa-solid fa-pen text-[10px]"></i>
                                     </button>
-                                    <button onclick="deleteComment(${postId}, ${c.id})" class="btn-circle w-7 h-7 text-zinc-400 hover:text-red-400 bg-zinc-900/50 border border-zinc-800">
+                                    <button onclick="deleteComment(${postId}, ${c.id})" class="btn-circle w-7 h-7 text-zinc-400 hover:text-red-400 bg-zinc-950 border border-zinc-800">
                                         <i class="fa-solid fa-trash text-[10px]"></i>
                                     </button>
                                 </div>
@@ -1553,7 +1495,7 @@
                 const post = STATE.posts.find(p => p.id === postId);
                 if (post) post.comment_count = (post.comment_count || 0) + 1;
                 loadComments(postId);
-                renderPostsContainer(document.getElementById('posts-container'), STATE.posts);
+                renderFilteredFeed();
             } catch (e) {}
         }
 
@@ -1584,8 +1526,15 @@
                 const post = STATE.posts.find(p => p.id === postId);
                 if (post && post.comment_count > 0) post.comment_count -= 1;
                 loadComments(postId);
-                renderPostsContainer(document.getElementById('posts-container'), STATE.posts);
+                renderFilteredFeed();
             } catch (e) {}
+        }
+
+        function updateCharCounters() {
+            const titleVal = document.getElementById('post-title').value;
+            const bodyVal = document.getElementById('post-body').value;
+            document.getElementById('title-char-count').innerText = `${titleVal.length} / 100`;
+            document.getElementById('body-char-count').innerText = `${bodyVal.length} / 1000`;
         }
 
         function openCreatePostModal() {
@@ -1594,6 +1543,7 @@
                 openAuthModal('login');
                 return;
             }
+            updateCharCounters();
             openModal('modal-create-post');
         }
 
@@ -1601,7 +1551,6 @@
             e.preventDefault();
             const title = document.getElementById('post-title').value.trim();
             const body = document.getElementById('post-body').value.trim();
-
             if (!title || !body) return;
 
             try {
@@ -1610,7 +1559,9 @@
                 closeModal('modal-create-post');
                 document.getElementById('post-title').value = '';
                 document.getElementById('post-body').value = '';
-                loadPosts();
+                updateCharCounters();
+                await loadPosts();
+                if (STATE.activeTab === 'profile') loadMyPosts();
             } catch (e) {}
         }
 
@@ -1621,36 +1572,31 @@
             openModal('modal-edit-post');
         }
 
-        async function handleSavePostTitle() {
-            const id = document.getElementById('edit-post-id').value;
+        async function handleSavePostChanges(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('edit-post-id').value);
             const title = document.getElementById('edit-post-title').value.trim();
-            if (!title) return;
-
-            try {
-                await apiCall(`/posts/${id}/${encodeURIComponent(title)}`, 'PATCH');
-                loadPosts();
-                closeModal('modal-edit-post');
-            } catch (e) {}
-        }
-
-        async function handleSavePostBody() {
-            const id = document.getElementById('edit-post-id').value;
             const body = document.getElementById('edit-post-body').value.trim();
-            if (!body) return;
+            if (!title || !body) return;
 
             try {
-                await apiCall(`/posts/${id}/${encodeURIComponent(body)}`, 'PATCH');
-                loadPosts();
+                await apiCall(`/posts/${id}`, 'PATCH', { title, body });
                 closeModal('modal-edit-post');
+                showToast(t("toast_post_updated"), 'success');
+                await loadPosts();
+                if (STATE.activeTab === 'profile') loadMyPosts();
             } catch (e) {}
         }
 
-        async function deletePost(postId) {
-            if (!confirm('Delete this post?')) return;
-            try {
-                await apiCall(`/posts/${postId}`, 'DELETE');
-                loadPosts();
-            } catch (e) {}
+        function askDeletePost(postId) {
+            openConfirmModal(t('confirm_post_title'), t('confirm_post_desc'), async () => {
+                try {
+                    await apiCall(`/posts/${postId}`, 'DELETE');
+                    showToast(t('toast_post_deleted'), 'info');
+                    await loadPosts();
+                    if (STATE.activeTab === 'profile') loadMyPosts();
+                } catch (e) {}
+            });
         }
 
         async function loadUsers() {
@@ -1666,37 +1612,55 @@
 
         function renderUsersList(users) {
             const container = document.getElementById('users-list-container');
+            const badge = document.getElementById('users-count-badge');
+            if (badge) badge.innerText = users ? users.length : 0;
+
             if (!users || users.length === 0) {
-                container.innerHTML = `<p class="text-xs text-zinc-500 col-span-2 text-center">${t("no_users_found")}</p>`;
+                container.innerHTML = `<p class="text-xs text-zinc-500 col-span-2 text-center py-6">${t("no_users_found")}</p>`;
                 return;
             }
 
             container.innerHTML = users.map(user => {
                 const initial = (user.name || user.username)[0].toUpperCase();
                 return `
-                    <div class="glass-panel p-4 flex items-center justify-between gap-3 hover:border-zinc-700 transition cursor-pointer" onclick="viewUserProfile(${user.id}, '${escapeQuotes(user.username)}')">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-white text-black font-bold flex items-center justify-center text-sm">
+                    <div class="glass-panel glass-panel-interactive p-4 flex items-center justify-between gap-3 cursor-pointer" onclick="viewUserProfile(${user.id}, '${escapeQuotes(user.username)}')">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-full bg-white text-black font-bold flex items-center justify-center text-sm shrink-0">
                                 ${initial}
                             </div>
-                            <div>
-                                <h4 class="font-bold text-sm text-white">${user.name}</h4>
-                                <p class="text-xs text-zinc-400">@${user.username}</p>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-sm text-white truncate">${escapeHtml(user.name)}</h4>
+                                <p class="text-xs text-zinc-400 truncate">@${escapeHtml(user.username)}</p>
                             </div>
                         </div>
-                        <span class="text-xs text-zinc-500 bg-zinc-900 px-2.5 py-1 rounded-full border border-zinc-800">${user.age || '--'} ${t("unit_years")}</span>
+                        <span class="text-[11px] text-zinc-400 bg-zinc-900 px-2.5 py-1 rounded-full border border-zinc-800 shrink-0">${user.age || '--'} ${t("unit_years")}</span>
                     </div>
                 `;
             }).join('');
         }
 
         function filterUsers() {
-            const q = document.getElementById('user-search-input').value.toLowerCase();
-            const filtered = STATE.users.filter(u => 
-                (u.name && u.name.toLowerCase().includes(q)) || 
+            const input = document.getElementById('user-search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            const q = input.value.toLowerCase().trim();
+
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', q.length === 0);
+                clearBtn.classList.toggle('flex', q.length > 0);
+            }
+
+            const filtered = STATE.users.filter(u =>
+                (u.name && u.name.toLowerCase().includes(q)) ||
                 (u.username && u.username.toLowerCase().includes(q))
             );
             renderUsersList(filtered);
+        }
+
+        function clearUserSearch() {
+            const input = document.getElementById('user-search-input');
+            input.value = '';
+            filterUsers();
+            input.focus();
         }
 
         async function viewUserProfile(userId, fallbackUsername) {
@@ -1711,7 +1675,7 @@
             uname.innerText = "@...";
             age.innerText = "--";
             avatar.innerText = "?";
-            postsContainer.innerHTML = `<div class="shimmer h-20 rounded-2xl w-full"></div>`;
+            postsContainer.innerHTML = `<div class="shimmer h-24 rounded-2xl w-full"></div>`;
 
             try {
                 let targetUser = null;
@@ -1726,7 +1690,7 @@
                     uname.innerText = '@' + targetUser.username;
                     age.innerText = targetUser.age || '--';
                     avatar.innerText = (targetUser.name || targetUser.username)[0].toUpperCase();
-                    
+
                     const posts = await apiCall(`/posts/${targetUser.username}`);
                     renderPostsContainer(postsContainer, posts);
                 } else {
@@ -1750,14 +1714,14 @@
         async function loadMyPosts() {
             if (!STATE.currentUser) return;
             const container = document.getElementById('my-posts-container');
-            container.innerHTML = `<div class="shimmer h-20 rounded-2xl w-full"></div>`;
+            container.innerHTML = `<div class="shimmer h-24 rounded-2xl w-full"></div>`;
 
             try {
                 const posts = await apiCall(`/posts/${STATE.currentUser.username}`);
                 document.getElementById('profile-posts-count').innerText = posts.length;
                 renderPostsContainer(container, posts);
             } catch (e) {
-                container.innerHTML = `<p class="text-xs text-zinc-500">No posts loaded.</p>`;
+                container.innerHTML = `<p class="text-xs text-zinc-500">${t("no_posts_yet")}</p>`;
             }
         }
 
@@ -1775,13 +1739,13 @@
             if (mode === 'login') {
                 loginForm.classList.remove('hidden');
                 regForm.classList.add('hidden');
-                tabLogin.className = "flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-white text-black";
-                tabReg.className = "flex-1 py-2 rounded-xl text-xs font-bold transition-all text-zinc-400";
+                tabLogin.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-white text-black";
+                tabReg.className = "flex-1 py-2 rounded-xl text-xs font-bold text-zinc-400";
             } else {
                 loginForm.classList.add('hidden');
                 regForm.classList.remove('hidden');
-                tabReg.className = "flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-white text-black";
-                tabLogin.className = "flex-1 py-2 rounded-xl text-xs font-bold transition-all text-zinc-400";
+                tabReg.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-white text-black";
+                tabLogin.className = "flex-1 py-2 rounded-xl text-xs font-bold text-zinc-400";
             }
         }
 
@@ -1834,23 +1798,32 @@
             switchTab('feed');
         }
 
-        async function confirmDeleteAccount() {
-            if (!confirm('Delete account permanently?')) return;
-
-            try {
-                await apiCall('/users/delete_account', 'DELETE');
-                showToast(t("toast_account_deleted"), 'info');
-                logout();
-            } catch (e) {}
+        function askDeleteAccount() {
+            openConfirmModal(t('confirm_account_title'), t('confirm_account_desc'), async () => {
+                try {
+                    await apiCall('/users/delete_account', 'DELETE');
+                    showToast(t("toast_account_deleted"), 'info');
+                    logout();
+                    loadPosts();
+                } catch (e) {}
+            });
         }
 
-        function toggleApiSettingsModal() {
-            openModal('modal-api-settings');
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('confirm-modal-title').innerText = title;
+            document.getElementById('confirm-modal-desc').innerText = desc;
+            const actionBtn = document.getElementById('confirm-modal-action-btn');
+            actionBtn.onclick = async () => {
+                closeModal('modal-confirm');
+                if (typeof onConfirm === 'function') await onConfirm();
+            };
+            openModal('modal-confirm');
         }
 
         function toggleDemoMode(val) {
             STATE.demoMode = val;
             localStorage.setItem('sndk_demo_mode', val);
+            applyLanguage();
             loadPosts();
             loadUsers();
         }
@@ -1866,834 +1839,65 @@
         }
 
         function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('is-open');
         }
 
         function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('is-open');
+        }
+
+        function handleBackdropClick(e, modalId) {
+            if (e.target.id === modalId) {
+                closeModal(modalId);
+            }
         }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            
+
             let borderClass = 'border-zinc-700';
             let icon = 'fa-circle-info';
             if (type === 'success') { borderClass = 'border-white'; icon = 'fa-circle-check'; }
-            if (type === 'error') { borderClass = 'border-red-500'; icon = 'fa-triangle-exclamation'; }
+            if (type === 'error') { borderClass = 'border-red-500'; icon = 'fa-triangle-exclamation text-red-400'; }
 
-            toast.className = `glass-panel px-4 py-3 rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-2xl border ${borderClass} toast-enter pointer-events-auto`;
-            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            toast.className = `glass-panel px-4 py-3 rounded-2xl text-xs font-semibold flex items-center gap-2.5 shadow-2xl border ${borderClass} toast-enter pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
 
             container.appendChild(toast);
             setTimeout(() => {
                 toast.classList.remove('toast-enter');
                 toast.classList.add('toast-leave');
-                setTimeout(() => toast.remove(), 240);
+                setTimeout(() => toast.remove(), 220);
             }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         function escapeQuotes(str) {
             if (!str) return '';
-            return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, '\\n');
         }
 
         function unescapeQuotes(str) {
             if (!str) return '';
-            return str.replace(/\\'/g, "'").replace(/&quot;/g, '"');
+            return String(str).replace(/\\n/g, '\n').replace(/\\'/g, "'").replace(/&quot;/g, '"').replace(/\\\\/g, '\\');
         }
 
-        window.onload = function() {
+        window.onload = function () {
             initApp();
         };
     </script>
 </body>
-</html><style>
-/* ===== IDENTICAL FLOATING PILL NAV ON EVERY SCREEN ===== */
-@media (min-width:768px){
-  .side-nav-desktop{
-    left:50% !important; right:auto !important; top:auto !important; bottom:16px !important;
-    transform:translateX(-50%) !important; width:min(390px,calc(100vw - 32px)) !important;
-    height:68px !important; padding:8px 12px !important; display:flex !important;
-    background:rgba(10,10,12,.94) !important; border:1px solid rgba(255,255,255,.11) !important;
-    border-radius:9999px !important; box-shadow:0 14px 45px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06) !important;
-    backdrop-filter:blur(22px) saturate(140%) !important; -webkit-backdrop-filter:blur(22px) saturate(140%) !important;
-    overflow:visible !important;
-  }
-  .side-nav-desktop::before,.side-nav-desktop::after{display:none!important}
-  .side-nav-desktop nav{width:100%!important;height:100%!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important}
-  .side-nav-desktop nav button{height:50px!important;min-height:50px!important;flex:1 1 0!important;min-width:0!important;margin:0!important;padding:6px 10px!important;border:0!important;border-radius:9999px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;background:transparent!important;color:#71717a!important;box-shadow:none!important}
-  .side-nav-desktop nav button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important;transform:none!important}
-  .side-nav-desktop nav button.active{background:rgba(255,255,255,.10)!important;color:#fff!important}
-  .side-nav-desktop nav button i{font-size:16px!important;width:auto!important}
-  .side-nav-desktop nav button span{display:block!important;font-size:10px!important;font-weight:500!important;white-space:nowrap!important}
-  .side-nav-desktop nav button:last-child{flex:0 0 50px!important;width:50px!important;height:50px!important;margin:0 2px!important;padding:0!important;background:#fff!important;color:#000!important;border:3px solid #000!important;box-shadow:0 5px 18px rgba(255,255,255,.12)!important}
-  .side-nav-desktop nav button:last-child i{font-size:18px!important;line-height:1!important;margin:0!important}
-  main.flex-1{margin-left:auto!important;margin-right:auto!important;max-width:42rem!important;width:100%!important}
-  body > .pt-20{padding-left:16px!important;padding-right:16px!important}
-}
-@media(max-width:767px){
-  .md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav{left:50%!important;right:auto!important;bottom:14px!important;transform:translateX(-50%)!important;width:min(390px,92vw)!important;height:68px!important;padding:8px 12px!important;justify-content:space-between!important;border:1px solid rgba(255,255,255,.11)!important;border-radius:9999px!important;background:rgba(10,10,12,.94)!important;backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important;box-shadow:0 14px 45px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)!important}
-  .md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button{flex:1 1 0!important;min-width:0!important;height:50px!important;margin:0!important;border-radius:9999px!important;display:flex!important;align-items:center!important;justify-content:center!important}
-  .md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button:nth-child(3){flex:0 0 50px!important;width:50px!important;margin:0 2px!important;border:3px solid #000!important}
-}
-@media(max-width:767px){
-  header.glass-nav{border-bottom-left-radius:12px!important;border-bottom-right-radius:12px!important;overflow:hidden!important}
-}
-</style>
-<style>
-/* EXACT MOBILE PILL — reused unchanged for desktop */
-@media (min-width:768px){
-  .side-nav-desktop{
-    position:fixed!important;
-    left:50%!important; right:auto!important; top:auto!important; bottom:14px!important;
-    transform:translateX(-50%)!important;
-    width:min(390px,92vw)!important;
-    height:68px!important;
-    padding:8px 12px!important;
-    margin:0!important;
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    background:rgba(10,10,12,.94)!important;
-    border:1px solid rgba(255,255,255,.11)!important;
-    border-radius:9999px!important;
-    box-shadow:0 14px 45px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)!important;
-    backdrop-filter:blur(22px) saturate(140%)!important;
-    -webkit-backdrop-filter:blur(22px) saturate(140%)!important;
-    overflow:visible!important;
-    z-index:40!important;
-  }
-  .side-nav-desktop::before,.side-nav-desktop::after,
-  .side-nav-shell::before,.side-nav-shell::after{display:none!important;content:none!important}
-  .side-nav-shell{
-    width:100%!important;height:100%!important;padding:0!important;margin:0!important;
-    background:transparent!important;border:0!important;border-radius:0!important;
-    box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-    overflow:visible!important;
-  }
-  .side-nav-shell>div{
-    width:100%!important;height:100%!important;padding:0!important;margin:0!important;
-    display:flex!important;align-items:center!important;justify-content:center!important;
-  }
-  .side-nav-shell>div>div:first-child,.side-nav-shell>div>div:last-child{display:none!important}
-  .side-nav-desktop nav{
-    width:100%!important;height:100%!important;padding:0!important;margin:0!important;
-    display:flex!important;align-items:center!important;justify-content:space-between!important;
-    gap:4px!important;background:transparent!important;border:0!important;border-radius:0!important;
-    box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-  }
-  .side-nav-desktop nav button{
-    height:50px!important;min-height:50px!important;flex:1 1 0!important;min-width:0!important;
-    margin:0!important;padding:6px 10px!important;border:0!important;border-radius:9999px!important;
-    display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
-    background:transparent!important;color:#71717a!important;box-shadow:none!important;
-    transform:none!important;
-  }
-  .side-nav-desktop nav button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important;transform:none!important}
-  .side-nav-desktop nav button.active{background:rgba(255,255,255,.10)!important;color:#fff!important}
-  .side-nav-desktop nav button i{font-size:16px!important;width:auto!important;margin:0!important;line-height:1!important}
-  .side-nav-desktop nav button span{display:block!important;font-size:10px!important;font-weight:500!important;white-space:nowrap!important}
-  .side-nav-desktop nav button:last-child{
-    flex:0 0 50px!important;width:50px!important;height:50px!important;min-height:50px!important;
-    margin:0 2px!important;padding:0!important;background:#fff!important;color:#000!important;
-    border:3px solid #000!important;box-shadow:0 5px 18px rgba(255,255,255,.12)!important;
-  }
-  .side-nav-desktop nav button:last-child i{font-size:18px!important;line-height:1!important;margin:0!important}
-  .side-nav-desktop nav button:last-child span{display:none!important}
-
-  /* Same centered content treatment as the narrow layout, without the old left gutter. */
-  body>.pt-20{padding-left:16px!important;padding-right:16px!important}
-  body>.pt-20>main.flex-1,
-  main.flex-1{margin-left:auto!important;margin-right:auto!important;max-width:42rem!important;width:100%!important}
-}
-</style>
-<style>
-/* EXACT MOBILE PILL COPIED TO DESKTOP — same dimensions, spacing, icons and labels */
-@media (min-width: 768px) {
-  .side-nav-desktop {
-    position: fixed !important;
-    left: 50% !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: 14px !important;
-    transform: translateX(-50%) !important;
-    width: min(390px, 92vw) !important;
-    height: 68px !important;
-    padding: 8px 12px !important;
-    margin: 0 !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    z-index: 40 !important;
-    background: rgba(10,10,12,.94) !important;
-    border: 1px solid rgba(255,255,255,.11) !important;
-    border-radius: 9999px !important;
-    box-shadow: 0 14px 45px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06) !important;
-    backdrop-filter: blur(22px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
-  }
-
-  .side-nav-desktop::before,
-  .side-nav-desktop::after,
-  .side-nav-shell,
-  .side-nav-shell::before,
-  .side-nav-shell::after {
-    display: contents !important;
-    content: none !important;
-  }
-
-  .side-nav-desktop nav {
-    width: 100% !important;
-    height: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  .side-nav-desktop nav > button {
-    box-sizing: border-box !important;
-    height: 50px !important;
-    min-height: 50px !important;
-    margin: 0 !important;
-    padding: 6px 10px !important;
-    border: 0 !important;
-    border-radius: 9999px !important;
-    display: flex !important;
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 4px !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    color: #71717a !important;
-    transform: none !important;
-  }
-
-  .side-nav-desktop nav > button:hover {
-    background: rgba(255,255,255,.07) !important;
-    color: #fff !important;
-    transform: none !important;
-  }
-
-  .side-nav-desktop nav > button.active {
-    background: rgba(255,255,255,.10) !important;
-    color: #fff !important;
-  }
-
-  .side-nav-desktop nav > button > i {
-    display: block !important;
-    width: auto !important;
-    height: auto !important;
-    margin: 0 !important;
-    font-size: 18px !important;
-    line-height: 1 !important;
-  }
-
-  .side-nav-desktop nav > button > span {
-    display: block !important;
-    font-size: 10px !important;
-    line-height: 1 !important;
-    font-weight: 500 !important;
-    white-space: nowrap !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  /* Exact mobile order: Feed / Explore / New Post / Profile */
-  .side-nav-desktop nav > #nav-item-feed { order: 1 !important; }
-  .side-nav-desktop nav > #nav-item-explore { order: 2 !important; }
-  .side-nav-desktop nav > button:last-child { order: 3 !important; }
-  .side-nav-desktop nav > #nav-item-profile { order: 4 !important; }
-
-  /* Exact mobile New Post button: 50px, white, centered + */
-  .side-nav-desktop nav > button:last-child {
-    flex: 0 0 50px !important;
-    width: 50px !important;
-    height: 50px !important;
-    min-height: 50px !important;
-    margin: 0 2px !important;
-    padding: 0 !important;
-    border: 3px solid #000 !important;
-    border-radius: 9999px !important;
-    background: #fff !important;
-    color: #000 !important;
-    box-shadow: 0 5px 18px rgba(255,255,255,.12) !important;
-    flex-direction: row !important;
-  }
-
-  .side-nav-desktop nav > button:last-child > i {
-    display: block !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    font-size: 18px !important;
-    line-height: 1 !important;
-  }
-
-  .side-nav-desktop nav > button:last-child > span { display: none !important; }
-
-  /* The page itself stays centered, exactly independently from the pill. */
-  body > .pt-20 {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
-  }
-}
-</style>
-<style>
-/* Desktop uses the exact same navigation motion + visuals as the mobile pill. */
-@media (min-width: 768px) {
-  .side-nav-desktop .glass-nav,
-  .side-nav-desktop nav {
-    animation: none !important;
-  }
-  .side-nav-desktop nav > button,
-  .side-nav-desktop nav > button * {
-    transition: inherit !important;
-  }
-  .side-nav-desktop nav > button:hover {
-    transform: translateY(-2px) !important;
-  }
-  .side-nav-desktop nav > button:active {
-    transform: scale(.96) !important;
-  }
-  .side-nav-desktop nav > button.active {
-    animation: none !important;
-  }
-}
-
-/* Explore label: remove the extra Community word everywhere in navigation. */
-.nav-item-explore .community-label,
-#nav-item-explore .community-label,
-#nav-item-explore .text-zinc-500,
-#nav-item-explore .text-zinc-600 {
-  display: none !important;
-}
-</style>
-<script>
-/* Keep the Explore label exactly "Explore" and remove any generated "Community" text. */
-document.addEventListener('DOMContentLoaded', () => {
-  const explore = document.querySelector('#nav-item-explore');
-  if (!explore) return;
-  explore.querySelectorAll('*').forEach(el => {
-    if (el.childElementCount === 0 && /community/i.test(el.textContent || '')) {
-      el.textContent = (el.textContent || '').replace(/community/ig, '').trim();
-    }
-  });
-});
-</script>
-<style>
-/* ===== FINAL DESKTOP PILL ICON TREATMENT ===== */
-@media (min-width: 768px) {
-  /* Remove the desktop-only outline/left marker. */
-  #nav-item-feed::before,
-  #nav-item-explore::before,
-  #nav-item-profile::before {
-    display: none !important;
-    content: none !important;
-  }
-
-  #nav-item-feed,
-  #nav-item-explore,
-  #nav-item-profile {
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-
-  /* Match the compact mobile behavior: inactive icon is muted, active icon turns white. */
-  #nav-item-feed i,
-  #nav-item-explore i,
-  #nav-item-profile i {
-    color: #a1a1aa !important;
-    transition: color 220ms ease, transform 300ms cubic-bezier(.2,.8,.2,1) !important;
-  }
-
-  #nav-item-feed:hover i,
-  #nav-item-explore:hover i,
-  #nav-item-profile:hover i,
-  #nav-item-feed.active i,
-  #nav-item-explore.active i,
-  #nav-item-profile.active i {
-    color: #fff !important;
-  }
-
-  #nav-item-feed.active,
-  #nav-item-explore.active,
-  #nav-item-profile.active {
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-}
-
-/* ===== LIKED POSTS: same white heart treatment everywhere ===== */
-#my-posts-container .btn-circle,
-#user-posts-container .btn-circle,
-#posts-container .btn-circle {
-  transition: color .22s ease, border-color .22s ease, background-color .22s ease, transform .22s cubic-bezier(.2,.8,.2,1) !important;
-}
-
-#my-posts-container .btn-circle:has(i.fa-solid.fa-heart),
-#user-posts-container .btn-circle:has(i.fa-solid.fa-heart),
-#posts-container .btn-circle:has(i.fa-solid.fa-heart) {
-  color: #fff !important;
-  border-color: #fff !important;
-}
-
-#my-posts-container .btn-circle i.fa-solid.fa-heart,
-#user-posts-container .btn-circle i.fa-solid.fa-heart,
-#posts-container .btn-circle i.fa-solid.fa-heart {
-  color: #fff !important;
-}
-</style>
-<style>
-/* Smooth navigation motion — shared by desktop and mobile */
-@keyframes sndkViewEnter {
-  from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
-  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes sndkPillPress {
-  0% { transform: scale(1); }
-  45% { transform: scale(.93); }
-  100% { transform: scale(1); }
-}
-
-/* Never animate layout properties: keeps the pill from jumping. */
-.md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button,
-.side-nav-desktop button {
-  transition:
-    transform 280ms cubic-bezier(.22,1,.36,1),
-    background-color 240ms ease,
-    color 240ms ease,
-    opacity 240ms ease,
-    box-shadow 280ms cubic-bezier(.22,1,.36,1) !important;
-  will-change: transform;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button:active,
-.side-nav-desktop button:active {
-  animation: sndkPillPress 360ms cubic-bezier(.22,1,.36,1) both;
-}
-
-/* Smooth icon/text response, matching the pill interaction. */
-.md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button svg,
-.md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button i,
-.side-nav-desktop button svg,
-.side-nav-desktop button i {
-  transition: transform 280ms cubic-bezier(.22,1,.36,1), color 220ms ease, opacity 220ms ease !important;
-}
-
-.md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button:hover svg,
-.md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button:hover i,
-.side-nav-desktop button:hover svg,
-.side-nav-desktop button:hover i {
-  transform: translateY(-1px) scale(1.035);
-}
-
-/* Page switching: fade/slide the newly visible view in without changing its geometry. */
-main > section:not(.hidden) {
-  animation: sndkViewEnter 420ms cubic-bezier(.16,1,.3,1) both;
-}
-
-/* Avoid stacking an animation when the page is first rendered. */
-body.sndk-ready main > section:not(.hidden) {
-  animation-delay: 0ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button,
-  .side-nav-desktop button,
-  .md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button svg,
-  .md\:hidden.fixed.bottom-0.left-0.right-0.glass-nav button i,
-  .side-nav-desktop button svg,
-  .side-nav-desktop button i {
-    transition: none !important;
-    animation: none !important;
-  }
-  main > section:not(.hidden) { animation: none !important; }
-}
-</style>
-<script>
-requestAnimationFrame(() => document.body.classList.add('sndk-ready'));
-</script>
-<style>
-/* ===== EXACT MOBILE-PILL MOTION ON DESKTOP ===== */
-@media (min-width: 768px) {
-  /* Same transition model as the global/mobile button system. */
-  .side-nav-desktop nav > button {
-    transition:
-      transform var(--motion-fast) var(--ease-out),
-      background-color var(--motion-normal) ease,
-      border-color var(--motion-normal) ease,
-      color var(--motion-normal) ease,
-      box-shadow var(--motion-normal) ease,
-      opacity var(--motion-normal) ease !important;
-    will-change: transform;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .side-nav-desktop nav > button:active {
-    animation: none !important;
-    transform: translateY(1px) scale(.98) !important;
-  }
-
-  .side-nav-desktop nav > button:hover {
-    transform: none !important;
-  }
-
-  .side-nav-desktop nav > button:hover i {
-    transform: none !important;
-  }
-
-  .side-nav-desktop nav > button i {
-    transition: transform 300ms var(--ease-spring), color 220ms ease !important;
-  }
-
-  .side-nav-desktop nav > button.active i {
-    transform: scale(1.08) !important;
-  }
-}
-
-/* ===== MORE CINEMATIC, BUT GEOMETRY-SAFE PAGE TRANSITIONS ===== */
-@keyframes sndkPageInSmooth {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(.992);
-    filter: blur(3px);
-  }
-  55% {
-    opacity: 1;
-    filter: blur(.4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
-  }
-}
-
-main > section:not(.hidden) {
-  animation: sndkPageInSmooth 520ms cubic-bezier(.16,1,.3,1) both !important;
-  transform-origin: 50% 20%;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform, opacity, filter;
-}
-
-/* Give the page's first visible content a tiny stagger, without affecting layout. */
-main > section:not(.hidden) > * {
-  animation: sndkContentIn 460ms cubic-bezier(.16,1,.3,1) both;
-}
-@keyframes sndkContentIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .side-nav-desktop nav > button,
-  .side-nav-desktop nav > button i,
-  main > section:not(.hidden),
-  main > section:not(.hidden) > * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-</style>
-<style>
-/* ===== ULTRA-SMOOTH PILL INTERACTION ===== */
-@media (min-width: 768px) {
-  .side-nav-desktop nav > button {
-    transition:
-      transform 420ms cubic-bezier(.16,1,.3,1),
-      background-color 300ms ease,
-      color 300ms ease,
-      box-shadow 420ms cubic-bezier(.16,1,.3,1) !important;
-    will-change: transform;
-  }
-
-  /* Mouse over = soft enlargement, not a jump. */
-  .side-nav-desktop nav > button:hover {
-    transform: scale(1.09) !important;
-  }
-
-  /* Keep the icon/text together with the button. */
-  .side-nav-desktop nav > button:hover svg,
-  .side-nav-desktop nav > button:hover i {
-    transform: scale(1.035) !important;
-  }
-
-  /* Press = a longer, silky compression and return. */
-  .side-nav-desktop nav > button:active {
-    animation: sndkDesktopPillPress 900ms cubic-bezier(.16,1,.3,1) both !important;
-  }
-
-  .side-nav-desktop nav > button:active svg,
-  .side-nav-desktop nav > button:active i {
-    animation: sndkDesktopIconPress 900ms cubic-bezier(.16,1,.3,1) both !important;
-  }
-}
-
-@keyframes sndkDesktopPillPress {
-  0% { transform: scale(1.09); }
-  18% { transform: scale(.91); }
-  48% { transform: scale(.965); }
-  76% { transform: scale(.992); }
-  100% { transform: scale(1); }
-}
-@keyframes sndkDesktopIconPress {
-  0% { transform: scale(1.035); }
-  18% { transform: scale(.88); }
-  48% { transform: scale(.96); }
-  76% { transform: scale(.99); }
-  100% { transform: scale(1); }
-}
-
-/* ===== CINEMATIC PAGE ENTRY — NO DARK FADE ===== */
-@keyframes sndkPageGlide {
-  0% {
-    opacity: .96;
-    transform: translate3d(28px, 0, 0) scale(.985);
-    filter: blur(2.5px);
-  }
-  55% {
-    opacity: 1;
-    transform: translate3d(-3px, 0, 0) scale(.999);
-    filter: blur(.35px);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@keyframes sndkPageContentRise {
-  0% { transform: translate3d(0, 12px, 0); opacity: .97; }
-  100% { transform: translate3d(0, 0, 0); opacity: 1; }
-}
-
-/* Both desktop and mobile use the same visual language. */
-main > section:not(.hidden) {
-  animation: sndkPageGlide 600ms cubic-bezier(.16,1,.3,1) both !important;
-  will-change: transform, filter, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-/* Subtle stagger, but only visually — never changes layout. */
-main > section:not(.hidden) > * {
-  animation: sndkPageContentRise 480ms cubic-bezier(.16,1,.3,1) 45ms both;
-  will-change: transform, opacity;
-}
-
-/* Cards enter in tiny groups for a polished app-like transition. */
-main > section:not(.hidden) .glass-panel,
-main > section:not(.hidden) article {
-  animation: sndkPageContentRise 520ms cubic-bezier(.16,1,.3,1) 70ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .side-nav-desktop nav > button,
-  .side-nav-desktop nav > button svg,
-  .side-nav-desktop nav > button i,
-  main > section:not(.hidden),
-  main > section:not(.hidden) > *,
-  main > section:not(.hidden) .glass-panel,
-  main > section:not(.hidden) article {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-</style>
-<style>
-@media (min-width:768px){
-  .side-nav-desktop nav > button{transition:transform .28s cubic-bezier(.16,1,.3,1),background-color .22s ease!important;will-change:transform}
-  .side-nav-desktop nav > button:hover{transform:scale(1.10)!important}
-  .side-nav-desktop nav > button:active{transform:scale(.78)!important;transition:transform .12s cubic-bezier(.4,0,.2,1)!important}
-  .side-nav-desktop nav > button.active:active{transform:scale(.78)!important}
-}
-
-/* Clearly visible page transitions: directional glide, no dark fade. */
-@keyframes sndkPageGlideIn{
-  0%{opacity:0;transform:translate3d(42px,10px,0) scale(.985);filter:blur(2px)}
-  55%{opacity:1;transform:translate3d(-5px,0,0) scale(1.002);filter:blur(0)}
-  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
-}
-@keyframes sndkPageGlideFromLeft{
-  0%{opacity:0;transform:translate3d(-42px,10px,0) scale(.985);filter:blur(2px)}
-  55%{opacity:1;transform:translate3d(5px,0,0) scale(1.002);filter:blur(0)}
-  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
-}
-.sndk-page-enter{
-  animation:sndkPageGlideIn .52s cubic-bezier(.16,1,.3,1) both!important;
-  will-change:transform,opacity,filter;
-}
-.sndk-page-enter-left{
-  animation:sndkPageGlideFromLeft .52s cubic-bezier(.16,1,.3,1) both!important;
-  will-change:transform,opacity,filter;
-}
-.sndk-page-enter > *, .sndk-page-enter-left > *{
-  animation:sndkChildRise .46s cubic-bezier(.16,1,.3,1) .07s both;
-}
-@keyframes sndkChildRise{
-  from{opacity:0;transform:translateY(9px)}
-  to{opacity:1;transform:translateY(0)}
-}
-@media (prefers-reduced-motion:reduce){
- .side-nav-desktop nav > button,.sndk-page-enter,.sndk-page-enter-left,.sndk-page-enter > *,.sndk-page-enter-left > *{animation:none!important;transition:none!important;transform:none!important;filter:none!important}
-}
-</style>
-<script>
-(function(){
-  const ids=['view-feed','view-explore','view-profile','view-user-details'];
-  let last=-1;
-  let animating=false;
-
-  function animateVisible(){
-    if(animating) return;
-    const visible=ids.map(id=>document.getElementById(id)).find(el=>el && !el.classList.contains('hidden'));
-    if(!visible) return;
-    const idx=ids.indexOf(visible.id);
-    if(idx === last) return;
-    animating=true;
-    visible.classList.remove('sndk-page-enter','sndk-page-enter-left');
-    void visible.offsetWidth;
-    visible.classList.add(idx>=last?'sndk-page-enter':'sndk-page-enter-left');
-    last=idx;
-    setTimeout(()=>{ animating=false; }, 650);
-  }
-
-  // Only react to actual hidden/visible state changes. This prevents the
-  // animation classes themselves from retriggering the observer forever.
-  const observer=new MutationObserver(mutations=>{
-    for(const m of mutations){
-      if(m.type!=='attributes' || m.attributeName!=='class') continue;
-      const oldClass=m.oldValue || '';
-      const oldHidden=oldClass.split(/\s+/).includes('hidden');
-      const newHidden=m.target.classList.contains('hidden');
-      if(oldHidden !== newHidden){
-        setTimeout(animateVisible, 0);
-        break;
-      }
-    }
-  });
-
-  ids.forEach(id=>{
-    const el=document.getElementById(id);
-    if(el) observer.observe(el,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
-  });
-
-  window.addEventListener('load',()=>setTimeout(animateVisible,60));
-  document.addEventListener('click',e=>{
-    if(e.target.closest('.side-nav-desktop button,.glass-nav button')){
-      setTimeout(animateVisible,35);
-    }
-  });
-})();
-</script>
-<style>
-/* Final motion cleanup: subtle press only, no page-transition animation. */
-@media (min-width: 768px) {
-  .side-nav-desktop nav > button {
-    transition: transform 180ms cubic-bezier(.2,.8,.2,1), background-color 180ms ease, color 180ms ease !important;
-  }
-  .side-nav-desktop nav > button:hover {
-    transform: scale(1.045) !important;
-  }
-  .side-nav-desktop nav > button:active {
-    transform: scale(.96) !important;
-    transition-duration: 110ms !important;
-  }
-}
-
-/* Disable the previously-added page transition classes/animations completely. */
-.sndk-page-enter,
-.sndk-page-enter-active,
-.sndk-page-entering,
-.sndk-page-leave,
-.sndk-page-leave-active,
-.sndk-page-motion,
-.sndk-view-enter,
-.sndk-view-active {
-  animation: none !important;
-  transition: none !important;
-  filter: none !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-</style>
-<script>
-/* Remove any old page-transition hooks without touching navigation logic. */
-(function () {
-  const clean = () => {
-    document.querySelectorAll('[class*="sndk-page"], [class*="sndk-view-motion"]').forEach(el => {
-      el.classList.remove('sndk-page-enter','sndk-page-enter-active','sndk-page-entering','sndk-page-leave','sndk-page-leave-active','sndk-page-motion','sndk-view-enter','sndk-view-active');
-    });
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean, { once: true });
-  else clean();
-})();
-</script>
-<style>
-@media (min-width:768px){
-  /* No visible outlines around desktop navigation buttons. */
-  .side-nav-desktop nav > button,
-  .side-nav-desktop nav > .nav-create-tile,
-  .side-nav-desktop nav > button.active,
-  .side-nav-desktop nav > .nav-create-tile:hover {
-    border:0 !important;
-    outline:0 !important;
-    box-shadow:none !important;
-  }
-
-  /* Same press duration, softer easing and smaller movement. */
-  .side-nav-desktop nav > button {
-    transition: transform .9s cubic-bezier(.22,.75,.28,1),
-                background-color .25s ease,
-                color .25s ease !important;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .side-nav-desktop nav > button:active {
-    transform: scale(.96) !important;
-    transition-timing-function: cubic-bezier(.16,1,.3,1) !important;
-  }
-}
-
-/* Switching views: instant, with no transition or animation. */
-.view-switching,
-.view-switching * {
-  animation:none !important;
-  transition:none !important;
-}
-</style>
-<script>
-/* Ensure view changes are immediate and never animate. */
-(function(){
-  const ids = ['view-feed','view-explore','view-profile','view-user-details'];
-  function instantView(view){
-    ids.forEach(id => {
-      const el=document.getElementById(id);
-      if(el) el.classList.add('view-switching');
-    });
-    requestAnimationFrame(()=>{
-      ids.forEach(id => {
-        const el=document.getElementById(id);
-        if(el) el.classList.remove('view-switching');
-      });
-    });
-  }
-  window.addEventListener('viewchange', ()=>instantView());
-})();
-</script>
+</html>
